@@ -1,0 +1,45 @@
+Phase 1: Core platform
+- Accounts: sign up, login, Google sign-in, logout, password reset, email verification, 18+ declaration
+- Account safety: admin MFA (+), account deletion and data requests (+)
+- Homepage: search, category grid, handpicked, new additions, "Continue exploring" and personal welcome (+)
+- Explore: 20 categories with hierarchy and filters
+- Search: typo tolerance, synonyms, filters, topic requests; duration, language and source filters (+)
+- Resource page: honest access buttons, related items; prerequisites, duration and last-verified date (+)
+- Personal library: saves, collections, recently viewed
+- Admin: resources, categories, CSV import with preview
+- Premium page: plans, locked cards, waitlist; leave the waitlist (+)
+- Other: takedown form, broken-link report, legal, 404 and loading pages
+
+Phase 2: Content and access
+- Editorial workflow, rights and licence checks
+- Curated collections, learning pathways
+- Progress, notes, history, goals
+- Entitlements with server-side locking, plans editor
+- Waitlist admin, beta cohorts; beta feedback and surveys (+)
+- Link-health checker, interdisciplinary links, random discovery
+- Branded emails, permission matrix, basic analytics
+- Quality labels (+), bulk edit (+)
+
+Phase 3: Institutions
+- Separate data per institution, co-branding
+- Institution dashboard, cohorts, aggregate reports and downloads
+- Licences, seats, roster upload
+- Per-student codes, redemption, win-state screen
+- Revoke and re-issue codes, deactivate students (+)
+- Teacher role, account expiry
+- Consent records and under-18 handling (+), upload safety (+)
+
+Phase 4: Premium and payments (test mode)
+- Audiobook player: chapters, speed, resume, sleep timer
+- Premium editions, research papers, documentaries, ATEION Originals
+- Payments, webhooks, GST invoices, auto-renewal
+- Cancel, renewal reminders, payment retries, refunds (+)
+- Ecosystem perks, API imports, rule-based recommendations
+- Commercial dashboard (+)
+
+Phase 5: Hardening and launch
+- Accessibility, security and performance audits, load testing
+- Backup and restore drill, documentation, policies, pilot testing
+- Suspicious-login alerts and breach response process (+)
+
+Postponed on purpose: web crawler, SSO, AI assistant, knowledge graph, browser extension, and automated parental consent.

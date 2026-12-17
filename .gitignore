@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+backend/src/generated/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Confidential requirement documents. The .md summaries are committed, the originals are not.
+docs/*.pdf
+docs/*.docx
+
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
