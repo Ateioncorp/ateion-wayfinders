@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Change brand colours here only. Components use the token names. */
+:root {
+  --background: #fdfdfd;
+  --foreground: #14172b;
+  --card: #ffffff;
+  --card-foreground: #14172b;
+  --popover: #ffffff;
+  --popover-foreground: #14172b;
+  --primary: #1b2350; /* PLACEHOLDER navy: replace with the founder's exact colour */
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f7;
+  --secondary-foreground: #1b2350;
+  --muted: #f3f4f8;
+  --muted-foreground: #565b73;
+  --accent: #eef0f7;
+  --accent-foreground: #1b2350;
+  --premium: #edb057; /* fills and badges only, never text on white */
+  --premium-foreground: #14172b;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #dfe1ea;
+  --input: #858aa3;
+  --ring: #1b2350;
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-premium: var(--premium);
+  --color-premium-foreground: var(--premium-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
