@@ -1,0 +1,23 @@
+/** The 20 starting categories from Blueprint 1, Section 3. */
+export const CATEGORY_NAMES = [
+  "Artificial Intelligence & Machine Learning",
+  "Computer Science & Programming",
+  "Data Science & Analytics",
+  "Science & Mathematics",
+  "Engineering & Technology",
+  "Business & Entrepreneurship",
+  "Finance & Economics",
+  "Psychology & Human Behaviour",
+  "Philosophy & Critical Thinking",
+  "History & Geography",
+  "Design & Creativity",
+  "Filmmaking & Photography",
+  "Music & Performing Arts",
+  "Languages & Communication",
+  "Health, Fitness & Human Performance",
+  "Law, Governance & Public Policy",
+  "Environment & Sustainability",
+  "Literature & Writing",
+  "Career & Professional Development",
+  "General Knowledge & Interdisciplinary Studies",
+];

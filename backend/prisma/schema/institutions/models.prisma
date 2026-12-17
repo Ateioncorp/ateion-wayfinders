@@ -1,0 +1,108 @@
+model Institution {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String            @db.VarChar(200)
+  slug           String            @unique @db.VarChar(80)
+  logoUrl        String?           @map("logo_url")
+  /// co-branding colours
+  theme          Json?
+  welcomeMessage String?           @map("welcome_message")
+  status         InstitutionStatus @default(active)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  auditLogs           AuditLog[]
+  cohorts             Cohort[]
+  institutionMembers  InstitutionMember[]
+  institutionLicences InstitutionLicence[]
+  accessCodes         AccessCode[]
+  collections         Collection[]
+
+  @@map("institutions")
+}
+
+model Cohort {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  name          String   @db.VarChar(120)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  institution        Institution         @relation(fields: [institutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  institutionMembers InstitutionMember[]
+  collectionShares   CollectionShare[]
+
+  @@unique([institutionId, name], map: "cohorts_institution_id_name_idx")
+  @@unique([institutionId, id], map: "uq_cohorts_institution_id_id")
+  @@map("cohorts")
+}
+
+/// Institution-scoped role. cohort must belong to the same institution (composite FK).
+model InstitutionMember {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  institutionId String     @map("institution_id") @db.Uuid
+  userId        String     @map("user_id") @db.Uuid
+  memberRole    MemberRole @default(student) @map("member_role")
+  cohortId      String?    @map("cohort_id") @db.Uuid
+  joinedAt      DateTime   @default(now()) @map("joined_at") @db.Timestamptz(6)
+  /// account expiry job ends access
+  expiresAt     DateTime?  @map("expires_at") @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  cohort      Cohort?     @relation(fields: [institutionId, cohortId], references: [institutionId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([institutionId, userId], map: "institution_members_institution_id_user_id_idx")
+  @@index([userId])
+  @@index([institutionId, memberRole])
+  @@index([cohortId])
+  @@index([expiresAt])
+  @@map("institution_members")
+}
+
+/// Seats used = active entitlements with this licence_id.
+model InstitutionLicence {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  institutionId String   @map("institution_id") @db.Uuid
+  planId        String   @map("plan_id") @db.Uuid
+  seats         Int
+  startsAt      DateTime @map("starts_at") @db.Timestamptz(6)
+  endsAt        DateTime @map("ends_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  institution  Institution   @relation(fields: [institutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  accessCodes  AccessCode[]
+  entitlements Entitlement[]
+
+  @@index([institutionId, endsAt])
+  @@index([planId])
+  @@map("institution_licences")
+}
+
+/// One-time, per-username. A code only validates together with its own username.
+model AccessCode {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  institutionId  String     @map("institution_id") @db.Uuid
+  licenceId      String     @map("licence_id") @db.Uuid
+  /// roster username this code belongs to
+  username       String     @db.VarChar(100)
+  /// hashed; shown once at generation
+  codeHash       String     @map("code_hash")
+  status         CodeStatus @default(issued)
+  failedAttempts Int        @default(0) @map("failed_attempts") @db.SmallInt
+  lockedUntil    DateTime?  @map("locked_until") @db.Timestamptz(6)
+  redeemedBy     String?    @map("redeemed_by") @db.Uuid
+  redeemedAt     DateTime?  @map("redeemed_at") @db.Timestamptz(6)
+  expiresAt      DateTime?  @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  institution    Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  licence        InstitutionLicence @relation(fields: [licenceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  redeemedByUser User?              @relation(fields: [redeemedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  entitlement    Entitlement?
+
+  @@unique([institutionId, username], map: "uq_access_codes_institution_username")
+  @@index([licenceId, status])
+  @@index([redeemedBy])
+  @@index([expiresAt])
+  @@map("access_codes")
+}

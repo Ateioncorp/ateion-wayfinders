@@ -1,0 +1,202 @@
+model Category {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// NULL = top level; two levels only
+  parentId    String?  @map("parent_id") @db.Uuid
+  name        String   @db.VarChar(120)
+  slug        String   @unique @db.VarChar(140)
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  /// false = shown as coming soon
+  isLive      Boolean  @default(true) @map("is_live")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  parent             Category?          @relation("CategoryParent", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  children           Category[]         @relation("CategoryParent")
+  resourceCategories ResourceCategory[]
+  pathways           Pathway[]
+  userInterests      UserInterest[]
+
+  @@index([parentId, sortOrder])
+  @@map("categories")
+}
+
+model Licence {
+  id                  String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// e.g. CC-BY-4.0, public-domain, all-rights-reserved
+  code                String  @unique @db.VarChar(40)
+  name                String  @db.VarChar(120)
+  url                 String?
+  /// false blocks the item from premium bundles
+  allowsCommercial    Boolean @default(false) @map("allows_commercial")
+  requiresAttribution Boolean @default(true) @map("requires_attribution")
+
+  resources Resource[]
+
+  @@map("licences")
+}
+
+/// Editor-entered authors and creators. Do not copy YouTube channel names here; they live only in the cache.
+model Creator {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String   @db.VarChar(200)
+  slug       String   @unique @db.VarChar(220)
+  websiteUrl String?  @map("website_url")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  resourceCreators ResourceCreator[]
+
+  @@map("creators")
+}
+
+model Tag {
+  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name String @unique @db.VarChar(80)
+  slug String @unique @db.VarChar(100)
+
+  resourceTags ResourceTag[]
+
+  @@map("tags")
+}
+
+model Resource {
+  id             String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// OUR title. For YouTube items it is editor-written, never copied from the API
+  title          String                   @db.VarChar(300)
+  slug           String                   @unique @db.VarChar(220)
+  /// OUR editorial summary; never an API description
+  summary        String?
+  format         ResourceFormat
+  difficulty     DifficultyLevel          @default(all_levels)
+  language       String                   @default("en") @db.VarChar(8)
+  provider       ContentProvider          @default(manual)
+  /// publisher or site name, e.g. MIT OpenCourseWare
+  sourceName     String?                  @map("source_name") @db.VarChar(160)
+  /// link to the original; the access button target
+  externalUrl    String                   @map("external_url")
+  /// own or non-YouTube image only. Must be NULL for YouTube (see CHECK in extras.sql)
+  thumbnailUrl   String?                  @map("thumbnail_url")
+  /// drives the honest access buttons
+  accessType     AccessType               @default(open) @map("access_type")
+  /// premium = server-side entitlement gate
+  tier           ContentTier              @default(free)
+  licenceId      String?                  @map("licence_id") @db.Uuid
+  rightsStatus   RightsStatus             @default(unchecked) @map("rights_status")
+  rightsNotes    String?                  @map("rights_notes")
+  workflowStatus WorkflowStatus           @default(draft) @map("workflow_status")
+  curationScore  Decimal?                 @map("curation_score") @db.Decimal(4, 2)
+  /// format extras we own: doi, isbn, page count, duration. Never YouTube API data
+  details        Json?
+  linkStatus     LinkStatus               @default(unknown) @map("link_status")
+  linkCheckedAt  DateTime?                @map("link_checked_at") @db.Timestamptz(6)
+  linkFailCount  Int                      @default(0) @map("link_fail_count") @db.SmallInt
+  /// Kept up to date by PostgreSQL. Query it with raw SQL only.
+  searchVector   Unsupported("tsvector")? @default(dbgenerated()) @map("search_vector")
+  createdBy      String?                  @map("created_by") @db.Uuid
+  publishedAt    DateTime?                @map("published_at") @db.Timestamptz(6)
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  licence                     Licence?                @relation(fields: [licenceId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdByUser               User?                   @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  resourceCategories          ResourceCategory[]
+  resourceTags                ResourceTag[]
+  resourceCreators            ResourceCreator[]
+  resourceChapters            ResourceChapter[]
+  resourceLinksAsFromResource ResourceLink[]          @relation("ResourceLinkFromResource")
+  resourceLinksAsToResource   ResourceLink[]          @relation("ResourceLinkToResource")
+  youtubeVideo                YoutubeVideo?
+  resourceWorkflowEvents      ResourceWorkflowEvent[]
+  reports                     Report[]
+  userResources               UserResource[]
+  collectionItems             CollectionItem[]
+  pathwayItems                PathwayItem[]
+
+  @@unique([externalUrl], map: "uq_resources_external_url")
+  @@index([workflowStatus, publishedAt])
+  @@index([format])
+  @@index([difficulty])
+  @@index([provider])
+  @@index([tier])
+  @@index([licenceId])
+  @@index([linkStatus, linkCheckedAt])
+  @@index([curationScore])
+  @@index([createdBy])
+  @@index([searchVector], type: Gin, map: "idx_resources_search_vector")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "idx_resources_title_trgm")
+  @@map("resources")
+}
+
+/// Many categories per resource enables interdisciplinary browsing. One primary per resource (partial unique index in extras.sql).
+model ResourceCategory {
+  resourceId String  @map("resource_id") @db.Uuid
+  categoryId String  @map("category_id") @db.Uuid
+  isPrimary  Boolean @default(false) @map("is_primary")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([resourceId, categoryId])
+  @@index([categoryId])
+  @@map("resource_categories")
+}
+
+model ResourceTag {
+  resourceId String @map("resource_id") @db.Uuid
+  tagId      String @map("tag_id") @db.Uuid
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([resourceId, tagId])
+  @@index([tagId])
+  @@map("resource_tags")
+}
+
+model ResourceCreator {
+  resourceId String @map("resource_id") @db.Uuid
+  creatorId  String @map("creator_id") @db.Uuid
+  position   Int    @default(0) @db.SmallInt
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  creator  Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([resourceId, creatorId])
+  @@index([creatorId])
+  @@map("resource_creators")
+}
+
+/// Audiobook chapters only. Not used for video.
+model ResourceChapter {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId      String @map("resource_id") @db.Uuid
+  position        Int
+  title           String @db.VarChar(300)
+  /// external permitted source (LibriVox, Internet Archive); we do not host media
+  audioUrl        String @map("audio_url")
+  durationSeconds Int?   @map("duration_seconds")
+
+  resource      Resource       @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  userResources UserResource[]
+
+  @@unique([resourceId, position], map: "resource_chapters_resource_id_position_idx")
+  @@map("resource_chapters")
+}
+
+model ResourceLink {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fromResourceId String       @map("from_resource_id") @db.Uuid
+  toResourceId   String       @map("to_resource_id") @db.Uuid
+  relation       RelationType @default(related)
+  /// the "why this" line for interdisciplinary links
+  whyText        String?      @map("why_text")
+  createdBy      String?      @map("created_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  fromResource  Resource @relation("ResourceLinkFromResource", fields: [fromResourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  toResource    Resource @relation("ResourceLinkToResource", fields: [toResourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdByUser User?    @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([fromResourceId, toResourceId, relation], map: "resource_links_from_resource_id_to_resource_id_relation_idx")
+  @@index([toResourceId])
+  @@map("resource_links")
+}

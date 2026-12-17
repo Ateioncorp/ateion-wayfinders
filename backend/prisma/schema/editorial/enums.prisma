@@ -1,0 +1,16 @@
+enum ReportType {
+  takedown
+  broken_link
+  topic_request
+
+  @@map("report_type")
+}
+
+enum ReportStatus {
+  open
+  in_progress
+  resolved
+  rejected
+
+  @@map("report_status")
+}

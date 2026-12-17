@@ -1,0 +1,64 @@
+model Pathway {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title          String          @db.VarChar(200)
+  slug           String          @unique @db.VarChar(220)
+  description    String?
+  categoryId     String?         @map("category_id") @db.Uuid
+  difficulty     DifficultyLevel @default(all_levels)
+  workflowStatus WorkflowStatus  @default(draft) @map("workflow_status")
+  createdBy      String?         @map("created_by") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  category           Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  createdByUser      User?               @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  pathwayStages      PathwayStage[]
+  pathwayEnrollments PathwayEnrollment[]
+
+  @@index([workflowStatus])
+  @@index([categoryId])
+  @@map("pathways")
+}
+
+model PathwayStage {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pathwayId   String  @map("pathway_id") @db.Uuid
+  position    Int
+  title       String  @db.VarChar(200)
+  description String?
+
+  pathway      Pathway       @relation(fields: [pathwayId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pathwayItems PathwayItem[]
+
+  @@unique([pathwayId, position], map: "pathway_stages_pathway_id_position_idx")
+  @@map("pathway_stages")
+}
+
+/// User progress is derived from user_resources.status; no separate progress table.
+model PathwayItem {
+  stageId    String  @map("stage_id") @db.Uuid
+  resourceId String  @map("resource_id") @db.Uuid
+  position   Int     @default(0)
+  isOptional Boolean @default(false) @map("is_optional")
+
+  stage    PathwayStage @relation(fields: [stageId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  resource Resource     @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([stageId, resourceId])
+  @@index([resourceId])
+  @@map("pathway_items")
+}
+
+model PathwayEnrollment {
+  userId      String    @map("user_id") @db.Uuid
+  pathwayId   String    @map("pathway_id") @db.Uuid
+  startedAt   DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pathway Pathway @relation(fields: [pathwayId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, pathwayId])
+  @@index([pathwayId])
+  @@map("pathway_enrollments")
+}

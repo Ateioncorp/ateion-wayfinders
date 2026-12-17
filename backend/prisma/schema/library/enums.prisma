@@ -1,0 +1,15 @@
+enum CollectionType {
+  personal
+  curated
+  teacher
+
+  @@map("collection_type")
+}
+
+enum ProgressStatus {
+  not_started
+  in_progress
+  completed
+
+  @@map("progress_status")
+}

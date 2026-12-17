@@ -1,0 +1,7 @@
+enum JobStatus {
+  running
+  succeeded
+  failed
+
+  @@map("job_status")
+}

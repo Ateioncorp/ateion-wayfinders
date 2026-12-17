@@ -1,0 +1,39 @@
+/// PERMANENT side. Only the ID and our mapping to our own resource. Playback = official IFrame Player embed built from video_id.
+model YoutubeVideo {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resourceId      String    @unique @map("resource_id") @db.Uuid
+  /// raw YouTube video ID: an identifier, stored permanently
+  videoId         String    @unique @map("video_id") @db.VarChar(11)
+  /// set when a user or feed asks for this video; drives lazy refresh
+  lastRequestedAt DateTime? @map("last_requested_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  resource             Resource              @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  youtubeMetadataCache YoutubeMetadataCache?
+
+  @@index([lastRequestedAt])
+  @@map("youtube_videos")
+}
+
+/// EXPIRING side. Refresh rows older than 29 days (lazily, batches of 50 IDs per videos.list call)
+/// or delete at 30 days. Never copy these fields into resources, search_vector, exports or backups
+/// that outlive 30 days. View counts are deliberately not stored.
+model YoutubeMetadataCache {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  youtubeVideoId  String   @unique @map("youtube_video_id") @db.Uuid
+  /// title, description, channel, thumbnails
+  snippet         Json?
+  contentDetails  Json?    @map("content_details")
+  status          Json?
+  etag            String?  @db.VarChar(100)
+  fetchedAt       DateTime @default(now()) @map("fetched_at") @db.Timestamptz(6)
+  /// fetched_at + 30 days at most (CHECK in extras.sql)
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz(6)
+  refreshFailures Int      @default(0) @map("refresh_failures") @db.SmallInt
+
+  youtubeVideo YoutubeVideo @relation(fields: [youtubeVideoId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([fetchedAt])
+  @@index([expiresAt])
+  @@map("youtube_metadata_cache")
+}

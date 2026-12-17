@@ -1,0 +1,10 @@
+// Each domain has its own folder next to this file, with enums.prisma and models.prisma.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

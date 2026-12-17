@@ -1,0 +1,95 @@
+/// One row per user per resource: saved list, recently viewed, progress, note and audiobook resume point.
+model UserResource {
+  userId                String         @map("user_id") @db.Uuid
+  resourceId            String         @map("resource_id") @db.Uuid
+  isSaved               Boolean        @default(false) @map("is_saved")
+  savedAt               DateTime?      @map("saved_at") @db.Timestamptz(6)
+  status                ProgressStatus @default(not_started)
+  completedAt           DateTime?      @map("completed_at") @db.Timestamptz(6)
+  note                  String?
+  lastViewedAt          DateTime?      @map("last_viewed_at") @db.Timestamptz(6)
+  resumeChapterId       String?        @map("resume_chapter_id") @db.Uuid
+  resumePositionSeconds Int?           @map("resume_position_seconds")
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  resource      Resource         @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  resumeChapter ResourceChapter? @relation(fields: [resumeChapterId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@id([userId, resourceId])
+  @@index([userId, lastViewedAt])
+  @@index([resourceId, status])
+  @@map("user_resources")
+}
+
+/// Adjustable interests for rule-based recommendations.
+model UserInterest {
+  userId     String   @map("user_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, categoryId])
+  @@index([categoryId])
+  @@map("user_interests")
+}
+
+/// personal = learner folders, curated = editorial/homepage, teacher = shared to cohorts.
+model Collection {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId    String         @map("owner_user_id") @db.Uuid
+  /// set for teacher collections
+  institutionId  String?        @map("institution_id") @db.Uuid
+  collectionType CollectionType @map("collection_type")
+  title          String         @db.VarChar(200)
+  /// curated collections only
+  slug           String?        @unique @db.VarChar(220)
+  description    String?
+  isFeatured     Boolean        @default(false) @map("is_featured")
+  featuredRank   Int?           @map("featured_rank") @db.SmallInt
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  ownerUser        User              @relation(fields: [ownerUserId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  institution      Institution?      @relation(fields: [institutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  collectionItems  CollectionItem[]
+  collectionShares CollectionShare[]
+
+  @@index([ownerUserId, collectionType])
+  @@index([institutionId])
+  @@index([isFeatured, featuredRank])
+  @@map("collections")
+}
+
+model CollectionItem {
+  collectionId String   @map("collection_id") @db.Uuid
+  resourceId   String   @map("resource_id") @db.Uuid
+  position     Int      @default(0)
+  note         String?
+  addedAt      DateTime @default(now()) @map("added_at") @db.Timestamptz(6)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  resource   Resource   @relation(fields: [resourceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([collectionId, resourceId])
+  @@index([resourceId])
+  @@map("collection_items")
+}
+
+model CollectionShare {
+  collectionId String   @map("collection_id") @db.Uuid
+  cohortId     String   @map("cohort_id") @db.Uuid
+  sharedBy     String?  @map("shared_by") @db.Uuid
+  sharedAt     DateTime @default(now()) @map("shared_at") @db.Timestamptz(6)
+
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  cohort       Cohort     @relation(fields: [cohortId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sharedByUser User?      @relation(fields: [sharedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@id([collectionId, cohortId])
+  @@index([cohortId])
+  @@map("collection_shares")
+}

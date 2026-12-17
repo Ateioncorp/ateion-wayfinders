@@ -1,0 +1,49 @@
+/// Postgres rate limiting (no Redis). Upsert and increment; delete rows older than 1 day.
+model RateLimitHit {
+  /// e.g. login, waitlist, code_redeem
+  bucket      String   @db.VarChar(40)
+  /// hash of ip or username, never raw
+  keyHash     String   @map("key_hash") @db.VarChar(64)
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  hitCount    Int      @default(1) @map("hit_count")
+
+  @@id([bucket, keyHash, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_hits")
+}
+
+model AuditLog {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorUserId   String?  @map("actor_user_id") @db.Uuid
+  institutionId String?  @map("institution_id") @db.Uuid
+  /// role.grant, entitlement.grant, code.issue, report.export ...
+  action        String   @db.VarChar(80)
+  entityType    String?  @map("entity_type") @db.VarChar(40)
+  entityId      String?  @map("entity_id") @db.Uuid
+  metadata      Json?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actorUser   User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([institutionId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+/// Run log. Doubles as evidence that the 30-day YouTube purge actually ran.
+model JobRun {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// youtube_cache_purge, youtube_cache_refresh, link_health, entitlement_expiry
+  jobName    String    @map("job_name") @db.VarChar(60)
+  status     JobStatus @default(running)
+  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+  stats      Json?
+  error      String?
+
+  @@index([jobName, startedAt])
+  @@map("job_runs")
+}

@@ -1,0 +1,49 @@
+enum BillingInterval {
+  month
+  year
+
+  @@map("billing_interval")
+}
+
+enum EntitlementSource {
+  payment
+  beta_cohort
+  institution_code
+  admin_grant
+
+  @@map("entitlement_source")
+}
+
+enum EntitlementStatus {
+  active
+  expired
+  revoked
+
+  @@map("entitlement_status")
+}
+
+enum PaymentGateway {
+  razorpay
+  cashfree
+
+  @@map("payment_gateway")
+}
+
+enum PaymentStatus {
+  created
+  paid
+  failed
+  refunded
+
+  @@map("payment_status")
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  past_due
+  cancelled
+  expired
+
+  @@map("subscription_status")
+}

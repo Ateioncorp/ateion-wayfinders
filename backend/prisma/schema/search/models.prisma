@@ -1,0 +1,24 @@
+model SearchSynonym {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  term    String @db.VarChar(80)
+  synonym String @db.VarChar(80)
+
+  @@unique([term, synonym], map: "search_synonyms_term_synonym_idx")
+  @@index([synonym])
+  @@map("search_synonyms")
+}
+
+/// Zero-result log and basic analytics. Delete rows after about 90 days.
+model SearchLog {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  queryText   String   @map("query_text") @db.VarChar(300)
+  resultCount Int      @map("result_count")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([createdAt])
+  @@index([resultCount, createdAt])
+  @@map("search_logs")
+}

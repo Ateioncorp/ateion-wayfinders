@@ -1,0 +1,114 @@
+model User {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// case-insensitive; requires citext extension
+  email           String     @unique @db.Citext
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(6)
+  /// argon2/bcrypt hash; NULL for Google-only accounts
+  passwordHash    String?    @map("password_hash")
+  displayName     String     @map("display_name") @db.VarChar(120)
+  status          UserStatus @default(active)
+  /// 18+ declaration time; required for individual sign-up
+  adultDeclaredAt DateTime?  @map("adult_declared_at") @db.Timestamptz(6)
+  termsAcceptedAt DateTime?  @map("terms_accepted_at") @db.Timestamptz(6)
+  termsVersion    String?    @map("terms_version") @db.VarChar(20)
+  lastLoginAt     DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// soft delete; anonymise personal fields when set
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+
+  authSessions           AuthSession[]
+  waitlistEntries        WaitlistEntry[]
+  accounts               Account[]
+  authTokens             AuthToken[]
+  roles                  UserRole[]              @relation("UserRoleUser")
+  rolesGranted           UserRole[]              @relation("UserRoleGrantedByUser")
+  auditLogs              AuditLog[]
+  institutionMembers     InstitutionMember[]
+  accessCodes            AccessCode[]
+  resources              Resource[]
+  resourceLinks          ResourceLink[]
+  resourceWorkflowEvents ResourceWorkflowEvent[]
+  reportsMade            Report[]                @relation("ReportReporterUser")
+  reportsHandled         Report[]                @relation("ReportHandledByUser")
+  userResources          UserResource[]
+  collections            Collection[]
+  collectionShares       CollectionShare[]
+  pathways               Pathway[]
+  pathwayEnrollments     PathwayEnrollment[]
+  userInterests          UserInterest[]
+  searchLogs             SearchLog[]
+  entitlements           Entitlement[]           @relation("EntitlementUser")
+  entitlementsGranted    Entitlement[]           @relation("EntitlementGrantedByUser")
+  subscriptions          Subscription[]
+  payments               Payment[]
+  originals              Original[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+/// Google sign-in link for a user.
+model Account {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  /// google (credentials login needs no row)
+  provider          String   @db.VarChar(30)
+  providerAccountId String   @map("provider_account_id") @db.VarChar(255)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([provider, providerAccountId], map: "uq_accounts_provider_account")
+  @@index([userId])
+  @@map("accounts")
+}
+
+model AuthToken {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  /// store only a hash, never the raw token
+  tokenHash String           @unique @map("token_hash")
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?        @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("auth_tokens")
+}
+
+/// One row per sign-in. Only a hash of the rotating refresh token is stored; revoked_at ends the session at once.
+model AuthSession {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+/// Platform-wide roles. A user can hold several. Every user gets learner at sign-up.
+model UserRole {
+  userId    String       @map("user_id") @db.Uuid
+  role      PlatformRole
+  grantedBy String?      @map("granted_by") @db.Uuid
+  grantedAt DateTime     @default(now()) @map("granted_at") @db.Timestamptz(6)
+
+  user          User  @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  grantedByUser User? @relation("UserRoleGrantedByUser", fields: [grantedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@id([userId, role])
+  @@index([role])
+  @@map("user_roles")
+}

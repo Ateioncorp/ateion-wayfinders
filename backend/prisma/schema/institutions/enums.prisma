@@ -1,0 +1,23 @@
+enum MemberRole {
+  student
+  teacher
+  institution_admin
+
+  @@map("member_role")
+}
+
+enum InstitutionStatus {
+  active
+  suspended
+
+  @@map("institution_status")
+}
+
+enum CodeStatus {
+  issued
+  redeemed
+  expired
+  revoked
+
+  @@map("code_status")
+}

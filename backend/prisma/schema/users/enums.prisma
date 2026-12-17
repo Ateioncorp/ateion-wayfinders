@@ -1,0 +1,24 @@
+enum PlatformRole {
+  learner
+  editor
+  reviewer
+  admin
+  super_admin
+
+  @@map("platform_role")
+}
+
+enum UserStatus {
+  active
+  suspended
+  deleted
+
+  @@map("user_status")
+}
+
+enum AuthTokenPurpose {
+  email_verify
+  password_reset
+
+  @@map("auth_token_purpose")
+}

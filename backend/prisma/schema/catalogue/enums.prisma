@@ -1,0 +1,90 @@
+enum ResourceFormat {
+  video
+  article
+  book
+  audiobook
+  course
+  paper
+  podcast
+  documentary
+  tool
+  other
+
+  @@map("resource_format")
+}
+
+enum DifficultyLevel {
+  beginner
+  intermediate
+  advanced
+  all_levels
+
+  @@map("difficulty_level")
+}
+
+enum ContentProvider {
+  manual
+  youtube
+  openalex
+  crossref
+  arxiv
+  open_library
+  gutenberg
+  librivox
+  internet_archive
+  rss
+
+  @@map("content_provider")
+}
+
+enum AccessType {
+  open
+  account_required
+  paywalled
+  ateion_premium
+
+  @@map("access_type")
+}
+
+enum ContentTier {
+  free
+  premium
+
+  @@map("content_tier")
+}
+
+enum WorkflowStatus {
+  draft
+  in_review
+  rights_check
+  approved
+  published
+  archived
+
+  @@map("workflow_status")
+}
+
+enum RightsStatus {
+  unchecked
+  cleared
+  restricted
+  takedown
+
+  @@map("rights_status")
+}
+
+enum LinkStatus {
+  unknown
+  ok
+  broken
+  redirected
+
+  @@map("link_status")
+}
+
+enum RelationType {
+  related
+  interdisciplinary
+
+  @@map("relation_type")
+}
