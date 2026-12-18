@@ -4,7 +4,7 @@ declare global {
   namespace Express {
     interface Request {
       /** Set by the authenticate middleware. */
-      user?: { id: string; sessionId: string; roles: PlatformRole[] };
+      user?: { id: string; sessionId: string; roles: PlatformRole[]; mfaEnabled: boolean };
     }
   }
 }

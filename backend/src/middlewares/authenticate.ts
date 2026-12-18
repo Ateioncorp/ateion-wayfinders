@@ -19,7 +19,10 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
       expiresAt: { gt: new Date() },
       user: { status: "active" },
     },
-    select: { userId: true, user: { select: { roles: { select: { role: true } } } } },
+    select: {
+      userId: true,
+      user: { select: { mfaEnabledAt: true, roles: { select: { role: true } } } },
+    },
   });
   if (!session) throw unauthorized();
 
@@ -27,6 +30,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     id: session.userId,
     sessionId,
     roles: session.user.roles.map(({ role }) => role),
+    mfaEnabled: session.user.mfaEnabledAt !== null,
   };
   next();
 };

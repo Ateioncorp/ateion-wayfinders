@@ -6,21 +6,36 @@ export const ACCESS_TTL_SECONDS = 15 * 60;
 
 const secret = new TextEncoder().encode(env.JWT_ACCESS_SECRET);
 
-/** The token only identifies a session. Roles and status are read from the database. */
-export const signAccessToken = (sessionId: string): Promise<string> =>
-  new SignJWT({})
+export const MFA_CHALLENGE_TTL_SECONDS = 5 * 60;
+
+// "typ" keeps one kind of token from being accepted as another.
+type TokenType = "access" | "mfa_challenge";
+
+const sign = (type: TokenType, subject: string, ttlSeconds: number) =>
+  new SignJWT({ typ: type })
     .setProtectedHeader({ alg: "HS256" })
-    .setJti(sessionId)
+    .setSubject(subject)
     .setIssuedAt()
-    .setExpirationTime(`${ACCESS_TTL_SECONDS}s`)
+    .setExpirationTime(`${ttlSeconds}s`)
     .sign(secret);
 
-/** Returns the session id, or null when the token is invalid or expired. */
-export const verifyAccessToken = async (token: string): Promise<string | null> => {
+const verify = async (type: TokenType, token: string): Promise<string | null> => {
   try {
     const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
-    return payload.jti ?? null;
+    return payload.typ === type ? (payload.sub ?? null) : null;
   } catch {
     return null;
   }
 };
+
+/** The token only identifies a session. Roles and status are read from the database. */
+export const signAccessToken = (sessionId: string) => sign("access", sessionId, ACCESS_TTL_SECONDS);
+
+/** Returns the session id, or null when the token is invalid, expired or of another kind. */
+export const verifyAccessToken = (token: string) => verify("access", token);
+
+/** Proves the password was correct while the authenticator code is still to come. */
+export const signMfaChallenge = (userId: string) =>
+  sign("mfa_challenge", userId, MFA_CHALLENGE_TTL_SECONDS);
+
+export const verifyMfaChallenge = (token: string) => verify("mfa_challenge", token);

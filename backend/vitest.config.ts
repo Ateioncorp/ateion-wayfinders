@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
+    fileParallelism: false,
     setupFiles: ["./test/setup.ts"],
     restoreMocks: true,
     coverage: { include: ["src/**/*.ts"], exclude: ["src/generated/**", "src/**/*.test.ts"] },

@@ -1,21 +1,26 @@
 model User {
-  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// case-insensitive; requires citext extension
-  email           String     @unique @db.Citext
-  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(6)
+  email              String     @unique @db.Citext
+  emailVerifiedAt    DateTime?  @map("email_verified_at") @db.Timestamptz(6)
   /// argon2/bcrypt hash; NULL for Google-only accounts
-  passwordHash    String?    @map("password_hash")
-  displayName     String     @map("display_name") @db.VarChar(120)
-  status          UserStatus @default(active)
+  passwordHash       String?    @map("password_hash")
+  displayName        String     @map("display_name") @db.VarChar(120)
+  status             UserStatus @default(active)
   /// 18+ declaration time; required for individual sign-up
-  adultDeclaredAt DateTime?  @map("adult_declared_at") @db.Timestamptz(6)
-  termsAcceptedAt DateTime?  @map("terms_accepted_at") @db.Timestamptz(6)
-  termsVersion    String?    @map("terms_version") @db.VarChar(20)
-  lastLoginAt     DateTime?  @map("last_login_at") @db.Timestamptz(6)
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  adultDeclaredAt    DateTime?  @map("adult_declared_at") @db.Timestamptz(6)
+  termsAcceptedAt    DateTime?  @map("terms_accepted_at") @db.Timestamptz(6)
+  termsVersion       String?    @map("terms_version") @db.VarChar(20)
+  lastLoginAt        DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  /// authenticator secret, AES-256-GCM encrypted; set during setup, active once mfa_enabled_at is set
+  mfaSecretEncrypted String?    @map("mfa_secret_encrypted")
+  mfaEnabledAt       DateTime?  @map("mfa_enabled_at") @db.Timestamptz(6)
+  /// last accepted 30-second time step, so a code cannot be used twice
+  mfaLastUsedStep    Int?       @map("mfa_last_used_step")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// soft delete; anonymise personal fields when set
-  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  deletedAt          DateTime?  @map("deleted_at") @db.Timestamptz(6)
 
   authSessions           AuthSession[]
   waitlistEntries        WaitlistEntry[]
@@ -43,6 +48,7 @@ model User {
   subscriptions          Subscription[]
   payments               Payment[]
   originals              Original[]
+  mfaRecoveryCodes       MfaRecoveryCode[]
 
   @@index([status])
   @@index([createdAt])
@@ -111,4 +117,18 @@ model UserRole {
   @@id([userId, role])
   @@index([role])
   @@map("user_roles")
+}
+
+/// One-time codes for signing in without the authenticator app. Only hashes are stored; the codes are shown once.
+model MfaRecoveryCode {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, codeHash], map: "uq_mfa_recovery_codes_user_code")
+  @@map("mfa_recovery_codes")
 }

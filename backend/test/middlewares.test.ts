@@ -42,10 +42,10 @@ app.get("/crash", async () => {
 });
 app.use(errorHandler);
 
-const signInAs = async (...roles: string[]) => {
+const signInAs = async (roles: string[], mfaEnabledAt: Date | null = new Date()) => {
   findSession.mockResolvedValue({
     userId: "user-1",
-    user: { roles: roles.map((role) => ({ role })) },
+    user: { mfaEnabledAt, roles: roles.map((role) => ({ role })) },
   } as never);
   return `${ACCESS_COOKIE}=${await signAccessToken("session-1")}`;
 };
@@ -63,7 +63,7 @@ describe("authenticate", () => {
   });
 
   it("refuses a valid token whose session was revoked, expired or suspended", async () => {
-    const cookie = await signInAs("learner");
+    const cookie = await signInAs(["learner"]);
     findSession.mockResolvedValue(null);
     await request(app).get("/me").set("Cookie", cookie).expect(401);
     expect(findSession.mock.lastCall?.[0]?.where).toMatchObject({
@@ -74,12 +74,13 @@ describe("authenticate", () => {
   });
 
   it("sets the current user", async () => {
-    const cookie = await signInAs("learner", "editor");
+    const cookie = await signInAs(["learner", "editor"], null);
     const res = await request(app).get("/me").set("Cookie", cookie).expect(200);
     expect(res.body).toEqual({
       id: "user-1",
       sessionId: "session-1",
       roles: ["learner", "editor"],
+      mfaEnabled: false,
     });
   });
 });
@@ -88,14 +89,22 @@ describe("authorize", () => {
   it("refuses a role without the permission", async () => {
     await request(app)
       .get("/plans")
-      .set("Cookie", await signInAs("admin"))
+      .set("Cookie", await signInAs(["admin"]))
       .expect(403);
   });
 
-  it("allows a role with the permission", async () => {
+  it("refuses staff who have not turned on two-step verification", async () => {
+    const res = await request(app)
+      .get("/plans")
+      .set("Cookie", await signInAs(["super_admin"], null))
+      .expect(403);
+    expect(res.body.message).toMatch(/two-step/);
+  });
+
+  it("allows a role with the permission and two-step verification", async () => {
     await request(app)
       .get("/plans")
-      .set("Cookie", await signInAs("super_admin"))
+      .set("Cookie", await signInAs(["super_admin"]))
       .expect(200);
   });
 });

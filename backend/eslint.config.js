@@ -11,5 +11,5 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
-  { files: ["src/utils/logger.ts", "prisma/**"], rules: { "no-console": "off" } },
+  { files: ["src/utils/logger.ts", "prisma/**", "scripts/**"], rules: { "no-console": "off" } },
 );
