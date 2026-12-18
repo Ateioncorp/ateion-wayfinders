@@ -1,13 +1,42 @@
+﻿"use client";
 import Link from "next/link";
-
+import { Search } from "lucide-react";
+import { useUser } from "@/features/core/shared";
 export function SiteHeader() {
+  const { data: user } = useUser();
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
-        {/* Text stands in until the SVG logo arrives. Navigation links are added with their pages. */}
-        <Link href="/" className="text-lg font-semibold tracking-tight text-primary">
-          ATEION Wayfinders
+    <header className="wrap">
+      <Link className="brand" href="/">
+        <span>✦</span>ATEION
+        <br />
+        WAYFINDERS
+      </Link>
+      <nav>
+        <Link href="/#inside">Discover</Link>
+        <Link href="/explore">Explore</Link>
+        <Link href="/originals">ATEION Originals</Link>
+        <Link href="/library">Collections</Link>
+        <Link href="/about">About</Link>
+      </nav>
+      <div className="row">
+        <Link aria-label="Search" href="/explore">
+          <Search size={17} />
         </Link>
+        <Link className="outlineButton" href="/premium">
+          Premium
+        </Link>
+        {user ? (
+          <Link className="pill" href="/account">
+            Account
+          </Link>
+        ) : (
+          <>
+            <Link href="/login">Login</Link>
+            <Link className="pill" href="/signup">
+              Sign up
+            </Link>
+          </>
+        )}
       </div>
     </header>
   );

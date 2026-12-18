@@ -1,9 +1,12 @@
+﻿import Link from "next/link";
 export function SiteFooter() {
   return (
-    <footer className="border-t">
-      <p className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
-        Stop searching. Start discovering.
-      </p>
+    <footer className="wrap row">
+      <strong>✦ ATEION Wayfinders</strong>
+      <Link href="/premium">Premium</Link>
+      <Link href="/terms">Terms</Link>
+      <Link href="/privacy">Privacy</Link>
+      <Link href="/takedown">Report a concern</Link>
     </footer>
   );
 }
