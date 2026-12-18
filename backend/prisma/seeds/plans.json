@@ -1,0 +1,6 @@
+[
+  { "months": 1, "pricePaise": 500000 },
+  { "months": 3, "pricePaise": 1000000 },
+  { "months": 6, "pricePaise": 1800000 },
+  { "months": 12, "pricePaise": 3500000 }
+]
