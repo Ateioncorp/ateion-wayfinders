@@ -1,0 +1,39 @@
+name: Phase one
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: wayfinder_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@localhost:5432/wayfinder_test
+      TEST_DATABASE_URL: postgresql://postgres@localhost:5432/wayfinder_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: backend
+        run: |
+          npm ci
+          npm run db:deploy
+          npm run type-check
+          npm run lint
+          npm test
+          npm run build
+      - working-directory: client
+        run: |
+          npm ci
+          npm run type-check
+          npm run lint
+          npm test
+          npm run build
