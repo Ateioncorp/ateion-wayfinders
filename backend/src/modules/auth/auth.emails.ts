@@ -2,7 +2,7 @@ import { env } from "@/config/env.js";
 import type { Mail } from "@/lib/mailer.js";
 
 const link = (path: string, token: string) =>
-  `${env.CLIENT_URL}${path}?${new URLSearchParams({ token })}`;
+  `${env.CLIENT_URL}${path}#${new URLSearchParams({ token })}`;
 
 export const verifyEmailMail = (to: string, token: string): Mail => ({
   to,

@@ -7,7 +7,6 @@ const password = z
   .max(128, "Use at most 128 characters");
 const linkToken = z.string().min(20).max(200);
 const totpCode = z.string().regex(/^\d{6}$/, "Enter the 6-digit code from your app");
-y;
 export const registerBody = z.object({
   email,
   password,
