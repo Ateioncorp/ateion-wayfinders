@@ -1,0 +1,48 @@
+.statement {
+  --p: 1;
+  height: 260vh;
+}
+.word {
+  opacity: clamp(0.14, calc(var(--p) * 1.15 * var(--count) - var(--i)), 1);
+}
+
+.ticket {
+  position: relative;
+  max-width: 76rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 2.5rem 5rem -2rem rgb(14 22 56 / 0.35);
+  transform: perspective(90rem) rotateX(calc(clamp(0, 1 - var(--p, 0.5) * 2.6, 1) * 24deg))
+    rotate(calc(clamp(0, 1 - var(--p, 0.5) * 2.6, 1) * -3deg));
+  transform-origin: 50% 100%;
+}
+/* Comes down like a rubber stamp once the ticket is in view. */
+.stamp {
+  --down: clamp(0, calc((var(--p, 0.5) - 0.3) * 9), 1);
+  border: 3px solid currentcolor;
+  border-radius: 0.5rem;
+  padding: 0.4rem 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  opacity: var(--down);
+  transform: rotate(-7deg) scale(calc(2.6 - var(--down) * 1.6));
+}
+.fact {
+  --here: clamp(0, calc((var(--p, 0.5) - 0.16 - var(--i) * 0.045) * 8), 1);
+  display: grid;
+  gap: 0.25rem 2rem;
+  border-top: 1px solid var(--border);
+  padding-block: 1.5rem;
+  transform: translateX(calc((1 - var(--here)) * 5rem));
+}
+.fact:first-child {
+  border-top: 0;
+}
+@media (min-width: 64rem) {
+  .fact {
+    grid-template-columns: 8rem 1fr 1.3fr;
+    align-items: baseline;
+  }
+}

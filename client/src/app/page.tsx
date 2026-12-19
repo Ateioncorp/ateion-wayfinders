@@ -1,12 +1,23 @@
+import { SubjectsSection } from "@/features/categories/components/SubjectsSection";
+import { DiscoverSection } from "@/features/landing/components/DiscoverSection";
+import { FormatsSection } from "@/features/landing/components/FormatsSection";
+import { JoinSection } from "@/features/landing/components/JoinSection";
+import { StandardsSection } from "@/features/landing/components/StandardsSection";
+import { StorySection } from "@/features/landing/components/StorySection";
+
+/** Rebuild the page at most every 5 minutes, so new subjects appear. */
+export const revalidate = 300;
+
+/** The header, <main> and footer come from layout.tsx. */
 export default function HomePage() {
   return (
-    <section className="mx-auto max-w-3xl px-4 py-20 text-center sm:py-28">
-      <h1 className="text-4xl font-bold tracking-tight text-balance text-primary sm:text-5xl">
-        The world has more to teach you.
-      </h1>
-      <p className="mt-5 text-lg text-balance text-muted-foreground">
-        The web&apos;s best learning, handpicked by people, not algorithms.
-      </p>
-    </section>
+    <>
+      <StorySection />
+      <SubjectsSection />
+      <DiscoverSection />
+      <FormatsSection />
+      <StandardsSection />
+      <JoinSection />
+    </>
   );
 }

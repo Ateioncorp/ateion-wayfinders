@@ -1,0 +1,5 @@
+/* The rings open and turn into place as the section arrives. --p comes from ScrollProgress. */
+.map {
+  --closed: clamp(0, calc(1 - var(--p, 0.5) * 2.4), 1);
+  transform: scale(calc(1 - var(--closed) * 0.5)) rotate(calc(var(--closed) * -60deg));
+}

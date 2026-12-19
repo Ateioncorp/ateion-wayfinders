@@ -1,0 +1,175 @@
+.story {
+  --header: 4rem;
+  position: relative;
+  height: 820vh;
+  margin-top: calc(-1 * var(--header));
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  /* Seen until the first frame is drawn. */
+  background: linear-gradient(
+    var(--world-dawn-top),
+    var(--world-dawn-mid) 46%,
+    var(--world-dawn-low) 78%,
+    var(--world-dawn-near) 82%
+  );
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.howAnchor {
+  position: absolute;
+  top: calc((100% - 100vh) * 0.2);
+  scroll-margin-top: 0;
+}
+
+.act {
+  --v: 0;
+  position: absolute;
+  top: calc(var(--header) + 4vh);
+  left: 0;
+  width: 100%;
+  max-width: 46rem;
+  padding-inline: 1rem;
+  color: var(--foreground);
+  opacity: var(--v);
+}
+.act[data-act="dawn"] {
+  --v: 1;
+}
+.act[data-tone="dark"] {
+  color: var(--night-foreground);
+}
+/* Soft light, or shade, behind the words: snow, clouds and trees pass below them. */
+.act {
+  isolation: isolate;
+}
+.act::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2rem 0 -2.5rem -3rem;
+  border-radius: 4rem;
+  background: var(--art-snow);
+  filter: blur(2.5rem);
+  opacity: 0.42;
+}
+.act[data-tone="dark"]::before {
+  background: var(--night);
+  opacity: 0.66;
+}
+/* Lines arrive one after another, tied to the scroll. */
+.act > * {
+  transform: translateY(calc((1 - var(--v)) * var(--rise, 2rem)));
+}
+.act > :nth-child(2) {
+  --rise: 4.5rem;
+}
+.act > :nth-child(3) {
+  --rise: 7rem;
+}
+.act > :nth-child(4) {
+  --rise: 9rem;
+}
+
+.chapters {
+  display: none;
+}
+.skip {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--night) 80%, transparent);
+  padding: 0.5rem 0.875rem;
+  color: var(--night-foreground);
+  font-weight: 600;
+}
+.skip:hover {
+  background: var(--night);
+}
+
+.nudge {
+  animation: nudge 1.6s ease-in-out 4;
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (min-width: 40rem) {
+  .act {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .story {
+    --header: 5rem;
+  }
+  .act {
+    top: calc(var(--header) + 5vh);
+    padding-inline: 3rem;
+  }
+  .chapters {
+    position: absolute;
+    top: 50%;
+    right: 1.5rem;
+    display: block;
+    translate: 0 -50%;
+  }
+  .chapters button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    width: 100%;
+    height: 2rem;
+    cursor: pointer;
+    color: var(--night-foreground);
+    font-weight: 600;
+  }
+  .chapters button::after {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--night-foreground);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--night) 70%, transparent);
+    transition:
+      scale 250ms,
+      background 250ms;
+  }
+  .chapters button[aria-current]::after {
+    scale: 1.5;
+    background: var(--premium);
+  }
+  .chapters span {
+    border-radius: var(--radius-sm);
+    background: var(--night);
+    padding: 0.125rem 0.5rem;
+    opacity: 0;
+    transform: translateX(0.5rem);
+    transition:
+      opacity 200ms,
+      transform 200ms;
+  }
+  .chapters button:is(:hover, :focus-visible) span {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Short screens: keep the words above the travellers. */
+@media (max-height: 44rem) {
+  .act {
+    top: calc(var(--header) + 1vh);
+    zoom: 0.86;
+  }
+}
