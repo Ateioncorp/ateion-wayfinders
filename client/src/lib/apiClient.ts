@@ -1,3 +1,4 @@
+import { sessionHint } from "./sessionHint";
 import type { ApiResponse, FieldError } from "@/types/api";
 
 type QueryParams = Record<string, string | number | boolean | null | undefined>;
@@ -33,21 +34,60 @@ const toQueryString = (query: QueryParams = {}) => {
   return text ? `?${text}` : "";
 };
 
+/** On these paths a 401 means a wrong password, code or link, so renewing would not help. */
+const renewsSession = (path: string) =>
+  !path.startsWith("/auth/") || ["/auth/me", "/auth/logout", "/auth/mfa/setup"].includes(path);
+
+let renewal: Promise<boolean> | undefined;
+
+/**
+ * Swaps the refresh cookie for a new session. The server ends a session when an old refresh cookie
+ * is used again, so only one renewal may run at a time: shared in this tab, locked across tabs.
+ */
+const renewSession = () => {
+  const renew = async () => {
+    const response = await fetch(`${baseUrl()}/auth/refresh`, {
+      method: "POST",
+      credentials: "same-origin",
+    });
+    if (response.status === 401) sessionHint.clear();
+    return response.ok;
+  };
+  const runAlone = async () =>
+    navigator.locks ? await navigator.locks.request("wf-session", renew) : await renew();
+  renewal ??= runAlone()
+    .catch(() => false)
+    .finally(() => (renewal = undefined));
+  return renewal;
+};
+
 const request = async <T>(
   method: string,
   path: string,
   { query, signal }: RequestOptions = {},
   body?: unknown,
 ): Promise<T> => {
-  let response: Response;
-  try {
-    response = await fetch(`${baseUrl()}${path}${toQueryString(query)}`, {
+  const send = () =>
+    fetch(`${baseUrl()}${path}${toQueryString(query)}`, {
       method,
       signal,
       credentials: "same-origin",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+
+  let response: Response;
+  try {
+    response = await send();
+    if (
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      sessionHint.get() &&
+      renewsSession(path) &&
+      (await renewSession())
+    ) {
+      response = await send();
+    }
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiRequestError("We could not reach the server. Check your connection.", 0);

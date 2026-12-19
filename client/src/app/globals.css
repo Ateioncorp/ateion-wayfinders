@@ -2,28 +2,74 @@
 
 /* Change brand colours here only. Components use the token names. */
 :root {
-  --background: #fdfdfd;
-  --foreground: #14172b;
-  --card: #ffffff;
-  --card-foreground: #14172b;
-  --popover: #ffffff;
-  --popover-foreground: #14172b;
-  --primary: #1b2350; /* PLACEHOLDER navy: replace with the founder's exact colour */
-  --primary-foreground: #ffffff;
-  --secondary: #eef0f7;
-  --secondary-foreground: #1b2350;
-  --muted: #f3f4f8;
-  --muted-foreground: #565b73;
-  --accent: #eef0f7;
-  --accent-foreground: #1b2350;
+  --background: #fbf7ee; /* page paper */
+  --foreground: #17302b;
+  --card: #fffdf8;
+  --card-foreground: #17302b;
+  --popover: #fffdf8;
+  --popover-foreground: #17302b;
+  --primary: #a5462a; /* clay: the one action colour */
+  --primary-foreground: #fffdf8;
+  --secondary: #e4ebe2;
+  --secondary-foreground: #24433b;
+  --muted: #f2ebdc;
+  --muted-foreground: #4d605a;
+  --accent: #efe6d3;
+  --accent-foreground: #17302b;
   --premium: #edb057; /* fills and badges only, never text on white */
-  --premium-foreground: #14172b;
-  --destructive: #b3261e;
+  --premium-foreground: #17302b;
+  --destructive: #a3241c;
   --destructive-foreground: #ffffff;
-  --border: #dfe1ea;
-  --input: #858aa3;
-  --ring: #1b2350;
-  --radius: 0.625rem;
+  --border: #e0d2b8;
+  --input: #7d8b84;
+  --ring: #24433b;
+  --night: #0e1638; /* dark sections and the footer */
+  --night-foreground: #f8f1e1;
+  --night-muted: #bcc5e3; /* secondary text on night */
+  --radius: 0.5rem;
+
+  /* Illustration colours. Not for text or controls. */
+  --art-clay: #d97b58;
+  --art-clay-deep: #b5573a;
+  --art-gold: #e2ab4f;
+  --art-sand: #f0dcb4;
+  --art-sage: #8aa893;
+  --art-leaf: #5c7f6c;
+  --art-pine: #2c4a42;
+  --art-ink: #17302b;
+  --art-dawn-top: #f3cfa0;
+  --art-dawn-low: #fbe9c8;
+  --art-fog-top: #a9aca0;
+  --art-fog-low: #d9d2bd;
+  --art-day-top: #a9cdc4;
+  --art-day-low: #f4ecd2;
+  --art-night-top: #0e1638;
+  --art-night-low: #47528c;
+  --art-skin: #a9683f;
+  --art-fox: #e0763a;
+  --art-snow: #fff6e6;
+
+  /* The world's light, per mood: sky from top to horizon, then far and near land. */
+  --world-dawn-top: #5f9bb5;
+  --world-dawn-mid: #f5ae84;
+  --world-dawn-low: #ffe6b3;
+  --world-dawn-far: #b98a86;
+  --world-dawn-near: #2f6657;
+  --world-storm-top: #262f4a;
+  --world-storm-mid: #56627c;
+  --world-storm-low: #98a0a6;
+  --world-storm-far: #66708a;
+  --world-storm-near: #2c4148;
+  --world-day-top: #58b0bd;
+  --world-day-mid: #a9dccb;
+  --world-day-low: #fff2c9;
+  --world-day-far: #7fb0ae;
+  --world-day-near: #3b7d58;
+  --world-dusk-top: #332c66;
+  --world-dusk-mid: #c9566f;
+  --world-dusk-low: #ffb765;
+  --world-dusk-far: #7d4a76;
+  --world-dusk-near: #2b2a52;
 }
 
 @theme inline {
@@ -52,7 +98,18 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
+  --color-night-muted: var(--night-muted);
+  --color-art-clay: var(--art-clay);
+  --color-art-gold: var(--art-gold);
+  --color-art-sage: var(--art-sage);
+  --color-art-sand: var(--art-sand);
+  --color-art-night-low: var(--art-night-low);
+  --color-world-day-top: var(--world-day-top);
+  --color-world-dusk-mid: var(--world-dusk-mid);
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-gloock), Georgia, serif;
 }
 
 @layer base {
@@ -60,9 +117,27 @@
     border-color: var(--border);
   }
 
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--premium);
+    color: var(--premium-foreground);
   }
 
   :focus-visible {
@@ -80,4 +155,62 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* The bookplate frame: a double line with scooped corners (rounded where not supported yet). */
+@utility bookplate {
+  position: relative;
+  border: 1px solid var(--art-clay);
+  border-radius: 1.25rem;
+  corner-shape: scoop;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--border);
+    border-radius: 1.1rem;
+    corner-shape: scoop;
+    pointer-events: none;
+  }
+}
+
+/* The logo's needle turns as the page is read. Without support it simply points north. */
+@keyframes needle-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.compass-needle {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .compass-needle {
+      animation: needle-turn linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* New text settling into place after a choice. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* A quiet field of stars for night sections. */
+@utility starry {
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 60px, var(--art-snow), transparent),
+    radial-gradient(1px 1px at 180px 130px, var(--art-snow), transparent),
+    radial-gradient(2px 2px at 290px 40px, var(--premium), transparent),
+    radial-gradient(1px 1px at 120px 260px, var(--art-snow), transparent),
+    radial-gradient(1.5px 1.5px at 350px 220px, var(--art-snow), transparent);
+  background-size: 390px 310px;
 }

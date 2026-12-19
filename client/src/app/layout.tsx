@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Gloock, Hanken_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AccountNav } from "@/features/auth/components/AccountNav";
 import { Providers } from "@/providers/Providers";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
+const gloock = Gloock({ subsets: ["latin"], weight: "400", variable: "--font-gloock" });
 
 export const metadata: Metadata = {
   title: { default: "ATEION Wayfinders", template: "%s | ATEION Wayfinders" },
@@ -15,7 +17,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={inter.variable}>
+    <html
+      lang="en-IN"
+      className={`${hanken.variable} ${gloock.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <a
           href="#main"
@@ -24,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <Providers>
-          <SiteHeader />
+          <SiteHeader accountNav={<AccountNav />} />
           <main id="main" className="flex-1">
             {children}
           </main>
