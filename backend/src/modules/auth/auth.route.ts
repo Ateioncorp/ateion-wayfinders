@@ -8,6 +8,7 @@ import {
   googleLoginBody,
   loginBody,
   mfaCodeBody,
+  mfaDisableBody,
   mfaLoginBody,
   registerBody,
   resetPasswordBody,
@@ -93,4 +94,11 @@ authRoutes.post(
   validate({ body: mfaCodeBody }),
   rateLimit({ bucket: "mfa", windowMs: 15 * MINUTE, max: 10 }),
   auth.regenerateRecoveryCodes,
+);
+authRoutes.post(
+  "/mfa/disable",
+  authenticate,
+  validate({ body: mfaDisableBody }),
+  rateLimit({ bucket: "mfa", windowMs: 15 * MINUTE, max: 10 }),
+  auth.disableMfa,
 );

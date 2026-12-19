@@ -25,5 +25,9 @@ const ROLE_PERMISSIONS: Record<PlatformRole, readonly Permission[]> = {
   super_admin: PERMISSIONS,
 };
 
+/** Anyone with at least one permission. Staff must keep two-step verification on. */
+export const isStaff = (roles: readonly PlatformRole[]): boolean =>
+  roles.some((role) => ROLE_PERMISSIONS[role].length > 0);
+
 export const hasPermission = (roles: readonly PlatformRole[], permission: Permission): boolean =>
   roles.some((role) => ROLE_PERMISSIONS[role].includes(permission));

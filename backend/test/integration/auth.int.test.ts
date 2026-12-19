@@ -68,6 +68,34 @@ describe.runIf(integrationEnabled)("auth (database)", () => {
     expect(res.body.data.errors[0].field).toBe("adultDeclared");
   });
 
+  it.each(["nine char", "1234567890", "Password@123", "asha.verma1999"])(
+    "refuses the weak password %s at sign-up",
+    async (password) => {
+      const res = await request(app)
+        .post("/api/auth/register")
+        .send({
+          email: "asha.verma@example.test",
+          password,
+          displayName: "Asha Verma",
+          adultDeclared: true,
+          acceptTerms: true,
+        })
+        .expect(400);
+      expect(res.body.data.errors).toEqual([expect.objectContaining({ field: "password" })]);
+    },
+  );
+
+  it("refuses a reset to the person's own email, and keeps the link usable", async () => {
+    const email = await registerAndVerify(`rohan.kulkarni.${Date.now()}@example.test`);
+    sent.length = 0;
+    await request(app).post("/api/auth/forgot-password").send({ email }).expect(200);
+    const token = tokenFrom(sent[0]);
+    const reset = (password: string) =>
+      request(app).post("/api/auth/reset-password").send({ token, password });
+    await reset("RohanKulkarni99").expect(400);
+    await reset("blue mango umbrella").expect(200);
+  });
+
   it("does not reveal whether an email is registered", async () => {
     const email = await registerAndVerify();
     sent.length = 0;

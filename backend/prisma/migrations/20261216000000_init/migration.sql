@@ -193,6 +193,9 @@ CREATE TABLE "users" (
   "terms_accepted_at" timestamptz,
   "terms_version" varchar(20),
   "last_login_at" timestamptz,
+  "mfa_secret_encrypted" text,
+  "mfa_enabled_at" timestamptz,
+  "mfa_last_used_step" integer,
   "created_at" timestamptz NOT NULL DEFAULT (now()),
   "updated_at" timestamptz NOT NULL DEFAULT (now()),
   "deleted_at" timestamptz
@@ -1136,6 +1139,22 @@ CREATE TABLE "auth_sessions" (
 CREATE INDEX ON "auth_sessions" ("user_id");
 
 CREATE INDEX ON "auth_sessions" ("expires_at");
+
+COMMENT ON COLUMN "users"."mfa_secret_encrypted" IS 'authenticator secret, AES-256-GCM encrypted; set during setup, active once mfa_enabled_at is set';
+
+COMMENT ON COLUMN "users"."mfa_last_used_step" IS 'last accepted 30-second time step, so a code cannot be used twice';
+
+CREATE TABLE "mfa_recovery_codes" (
+  "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
+  "user_id" uuid NOT NULL REFERENCES "users" ("id") ON DELETE CASCADE,
+  "code_hash" text NOT NULL,
+  "used_at" timestamptz,
+  "created_at" timestamptz NOT NULL DEFAULT (now())
+);
+
+CREATE UNIQUE INDEX "uq_mfa_recovery_codes_user_code" ON "mfa_recovery_codes" ("user_id", "code_hash");
+
+COMMENT ON TABLE "mfa_recovery_codes" IS 'One-time codes for signing in without the authenticator app. Only hashes are stored; the codes are shown once.';
 
 COMMENT ON TABLE "auth_sessions" IS 'One row per sign-in. Only a hash of the rotating refresh token is stored; revoked_at ends the session at once.';
 

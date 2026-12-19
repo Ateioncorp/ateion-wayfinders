@@ -9,6 +9,7 @@ import type {
   GoogleLoginBody,
   LoginBody,
   MfaCodeBody,
+  MfaDisableBody,
   MfaLoginBody,
   RegisterBody,
   ResetPasswordBody,
@@ -106,4 +107,9 @@ export const enableMfa: Body<MfaCodeBody> = async (req, res) => {
 export const regenerateRecoveryCodes: Body<MfaCodeBody> = async (req, res) => {
   const result = await authService.regenerateRecoveryCodes(currentUser(req).id, req.body.code);
   sendResponse(res, true, result, "New recovery codes. The old ones no longer work.");
+};
+
+export const disableMfa: Body<MfaDisableBody> = async (req, res) => {
+  await authService.disableMfa(currentUser(req).id, req.body);
+  sendResponse(res, true, null, "Two-step verification is off");
 };

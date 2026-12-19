@@ -114,6 +114,67 @@ describe.runIf(integrationEnabled)("recovery codes and admin reset (database)", 
   });
 });
 
+describe.runIf(integrationEnabled)("turning two-step verification off (database)", () => {
+  // This file makes many code requests from one address; each test starts with a fresh limit.
+  beforeAll(resetDatabase);
+  beforeEach(async () => {
+    sent.length = 0;
+    await prisma.rateLimitHit.deleteMany();
+  });
+  afterAll(() => prisma.$disconnect());
+
+  it("lets a learner turn it off with a code, and tells them by email", async () => {
+    const email = await registerAndVerify();
+    const agent = await signIn(email);
+    const { secret, step } = await enableMfa(agent);
+
+    await agent.post("/api/auth/mfa/disable").send({}).expect(400);
+    await agent
+      .post("/api/auth/mfa/disable")
+      .send({ code: totpCode(secret, step) }) // already used to turn it on
+      .expect(401);
+    expect((await agent.get("/api/auth/me")).body.data.mfaEnabled).toBe(true);
+
+    await agent
+      .post("/api/auth/mfa/disable")
+      .send({ code: totpCode(secret, step + 1) })
+      .expect(200);
+    expect(sent.at(-1)).toMatchObject({ to: email, subject: expect.stringMatching(/turned off/) });
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    expect(user.mfaSecretEncrypted).toBeNull();
+    expect(await prisma.mfaRecoveryCode.count({ where: { userId: user.id } })).toBe(0);
+    await signIn(email); // the password alone is enough again
+    await agent.post("/api/auth/mfa/disable").send({ code: "123456" }).expect(409);
+  });
+
+  it("accepts a recovery code from someone who lost their phone", async () => {
+    const agent = await signIn(await registerAndVerify());
+    const { recoveryCodes } = await enableMfa(agent);
+    const body = { recoveryCode: recoveryCodes[0] };
+    await agent.post("/api/auth/mfa/disable").send(body).expect(200);
+  });
+
+  it.each(["editor", "reviewer", "admin", "super_admin"] as const)(
+    "refuses %s, even with a correct code",
+    async (role) => {
+      const email = await registerAndVerify();
+      const agent = await signIn(email);
+      const { recoveryCodes } = await enableMfa(agent);
+      const { id } = await prisma.user.findUniqueOrThrow({ where: { email } });
+      await prisma.userRole.create({ data: { userId: id, role } });
+
+      const body = { recoveryCode: recoveryCodes[0] };
+      await agent.post("/api/auth/mfa/disable").send(body).expect(403);
+      expect((await agent.get("/api/auth/me")).body.data.mfaEnabled).toBe(true);
+    },
+  );
+
+  it("refuses guests", async () => {
+    await request(app).post("/api/auth/mfa/disable").send({ code: "123456" }).expect(401);
+  });
+});
+
 describe.runIf(integrationEnabled)("Google sign-in (database)", () => {
   const enabledMock = vi.mocked(isGoogleSignInEnabled);
   const verifyMock = vi.mocked(verifyGoogleIdToken);

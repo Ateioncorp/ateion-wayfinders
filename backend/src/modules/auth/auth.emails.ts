@@ -21,3 +21,9 @@ export const resetPasswordMail = (to: string, token: string): Mail => ({
   subject: "Reset your ATEION Wayfinders password",
   text: `Choose a new password with this link (valid for 1 hour):\n${link("/reset-password", token)}\n\nAll your devices will be signed out. If you did not ask for this, you can ignore this email.`,
 });
+
+export const mfaDisabledMail = (to: string): Mail => ({
+  to,
+  subject: "Two-step verification was turned off",
+  text: `Two-step verification is now off for your ATEION Wayfinders account. Logging in needs only your password or Google account.\n\nIf this was not you, reset your password now: ${env.CLIENT_URL}/forgot-password`,
+});

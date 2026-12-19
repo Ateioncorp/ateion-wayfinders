@@ -1,3 +1,4 @@
+import { isStaff } from "@/config/permissions.js";
 import { decrypt, encrypt, randomCode, randomToken, safeEqual, sha256 } from "@/lib/crypto.js";
 import { isGoogleSignInEnabled, verifyGoogleIdToken } from "@/lib/google.js";
 import { sendMail } from "@/lib/mailer.js";
@@ -7,13 +8,20 @@ import { signAccessToken, signMfaChallenge, verifyMfaChallenge } from "@/lib/tok
 import { generateTotpSecret, matchTotp, totpUri } from "@/lib/totp.js";
 import type { AuthTokenPurpose, Prisma } from "@/generated/prisma/client.js";
 import { ApiError } from "@/utils/ApiError.js";
+import { PASSWORD_MESSAGES, isPersonalPassword } from "@/utils/passwordRules.js";
 import { STATUS_CODES } from "@/utils/statusCodes.js";
 import { SESSION_TTL_DAYS } from "./auth.cookies.js";
-import { alreadyRegisteredMail, resetPasswordMail, verifyEmailMail } from "./auth.emails.js";
+import {
+  alreadyRegisteredMail,
+  mfaDisabledMail,
+  resetPasswordMail,
+  verifyEmailMail,
+} from "./auth.emails.js";
 import type { AuthUser, GoogleLoginResult, LoginResult, SessionTokens } from "./auth.types.js";
 import type {
   GoogleLoginBody,
   LoginBody,
+  MfaDisableBody,
   MfaLoginBody,
   RegisterBody,
   ResetPasswordBody,
@@ -406,6 +414,14 @@ export const authService = {
     const passwordHash = await hashPassword(password);
     await prisma.$transaction(async (tx) => {
       const userId = await consumeLinkToken(tx, token, "password_reset");
+      const owner = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { email: true, displayName: true },
+      });
+      // Undoes the transaction, so the link still works for a better password.
+      if (isPersonalPassword(password, [owner.email, owner.displayName])) {
+        throw new ApiError(PASSWORD_MESSAGES.personal, STATUS_CODES.BAD_REQUEST);
+      }
       const now = new Date();
       await tx.user.update({
         where: { id: userId },
@@ -456,5 +472,44 @@ export const authService = {
     }
     await acceptTotp(userId, decrypt(user.mfaSecretEncrypted), code, user.mfaLastUsedStep);
     return { recoveryCodes: await replaceRecoveryCodes(userId) };
+  },
+
+  /**
+   * For learners, who may choose. Staff cannot: their tools depend on it. A recovery code works
+   * too, so a lost phone does not lock this choice.
+   */
+  async disableMfa(userId: string, { code, recoveryCode }: MfaDisableBody): Promise<void> {
+    const { email, roles, ...mfa } = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: {
+        email: true,
+        roles: { select: { role: true } },
+        mfaSecretEncrypted: true,
+        mfaEnabledAt: true,
+        mfaLastUsedStep: true,
+      },
+    });
+    if (isStaff(roles.map(({ role }) => role))) {
+      throw new ApiError(
+        "Staff accounts must keep two-step verification on",
+        STATUS_CODES.FORBIDDEN,
+      );
+    }
+    if (!mfa.mfaEnabledAt || !mfa.mfaSecretEncrypted) {
+      throw new ApiError("Two-step verification is already off", STATUS_CODES.CONFLICT);
+    }
+    if (recoveryCode) {
+      await useRecoveryCode(userId, recoveryCode);
+    } else {
+      await acceptTotp(userId, decrypt(mfa.mfaSecretEncrypted), code ?? "", mfa.mfaLastUsedStep);
+    }
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: { mfaSecretEncrypted: null, mfaEnabledAt: null, mfaLastUsedStep: null },
+      }),
+      prisma.mfaRecoveryCode.deleteMany({ where: { userId } }),
+    ]);
+    await sendMail(mfaDisabledMail(email));
   },
 };
