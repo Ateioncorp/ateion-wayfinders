@@ -17,6 +17,8 @@ app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(compression());
+// A CSV import is larger than any other request.
+app.use("/api/admin/resources/import", express.json({ limit: "1mb" }));
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 app.use(verifyOrigin);
