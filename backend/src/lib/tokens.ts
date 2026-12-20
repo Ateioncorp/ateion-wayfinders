@@ -9,7 +9,7 @@ const secret = new TextEncoder().encode(env.JWT_ACCESS_SECRET);
 export const MFA_CHALLENGE_TTL_SECONDS = 5 * 60;
 
 // "typ" keeps one kind of token from being accepted as another.
-type TokenType = "access" | "mfa_challenge";
+type TokenType = "access" | "mfa_challenge" | "waitlist_leave";
 
 const sign = (type: TokenType, subject: string, ttlSeconds: number) =>
   new SignJWT({ typ: type })
@@ -39,3 +39,9 @@ export const signMfaChallenge = (userId: string) =>
   sign("mfa_challenge", userId, MFA_CHALLENGE_TTL_SECONDS);
 
 export const verifyMfaChallenge = (token: string) => verify("mfa_challenge", token);
+
+/** For the "leave the waitlist" link in the email. It can do nothing else. */
+export const signWaitlistLeave = (entryId: string) =>
+  sign("waitlist_leave", entryId, 400 * 24 * 60 * 60);
+
+export const verifyWaitlistLeave = (token: string) => verify("waitlist_leave", token);

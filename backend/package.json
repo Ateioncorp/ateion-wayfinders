@@ -22,7 +22,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "user:grant-role": "tsx scripts/grant-role.ts"
+    "user:grant-role": "tsx scripts/grant-role.ts",
+    "jobs:cleanup": "tsx scripts/cleanup.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

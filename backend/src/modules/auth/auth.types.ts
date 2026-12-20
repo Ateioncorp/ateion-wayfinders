@@ -1,3 +1,4 @@
+import type { Permission } from "@/config/permissions.js";
 import type { PlatformRole } from "@/generated/prisma/client.js";
 
 export interface AuthUser {
@@ -7,6 +8,7 @@ export interface AuthUser {
   emailVerified: boolean;
   mfaEnabled: boolean;
   roles: PlatformRole[];
+  permissions: Permission[];
 }
 
 export interface SessionTokens {

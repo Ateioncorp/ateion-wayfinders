@@ -1,4 +1,4 @@
-import { isStaff } from "@/config/permissions.js";
+import { isStaff, permissionsOf } from "@/config/permissions.js";
 import { decrypt, encrypt, randomCode, randomToken, safeEqual, sha256 } from "@/lib/crypto.js";
 import { isGoogleSignInEnabled, verifyGoogleIdToken } from "@/lib/google.js";
 import { sendMail } from "@/lib/mailer.js";
@@ -57,6 +57,7 @@ const toAuthUser = ({ emailVerifiedAt, mfaEnabledAt, roles, ...user }: AuthUserR
   emailVerified: emailVerifiedAt !== null,
   mfaEnabled: mfaEnabledAt !== null,
   roles: roles.map(({ role }) => role),
+  permissions: permissionsOf(roles.map(({ role }) => role)),
 });
 
 /** Replaces any unused link of the same kind, so only the newest one works. */

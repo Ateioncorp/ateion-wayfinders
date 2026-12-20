@@ -4,7 +4,7 @@ interface AuditEntry {
   actorUserId: string;
   action: string;
   entityType: string;
-  entityId: string;
+  entityId?: string;
   institutionId?: string;
   metadata?: Prisma.InputJsonObject;
 }

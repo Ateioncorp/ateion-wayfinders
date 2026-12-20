@@ -13,7 +13,7 @@ const password = z
   .min(PASSWORD_MIN, { error: PASSWORD_MESSAGES.short, abort: true })
   .max(PASSWORD_MAX, { error: PASSWORD_MESSAGES.long, abort: true })
   .refine((value) => !isCommonPassword(value), PASSWORD_MESSAGES.common);
-const displayName = z
+export const displayName = z
   .string()
   .trim()
   .max(120)

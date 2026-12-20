@@ -11,6 +11,7 @@ export const PERMISSIONS = [
   "resource:edit",
   "resource:review",
   "resource:publish",
+  "report:manage",
   "user:manage",
   "plan:manage",
 ] as const;
@@ -21,9 +22,19 @@ const ROLE_PERMISSIONS: Record<PlatformRole, readonly Permission[]> = {
   learner: [],
   editor: ["resource:edit"],
   reviewer: ["resource:review"],
-  admin: ["category:manage", "resource:edit", "resource:review", "resource:publish"],
+  admin: [
+    "category:manage",
+    "resource:edit",
+    "resource:review",
+    "resource:publish",
+    "report:manage",
+  ],
   super_admin: PERMISSIONS,
 };
+
+/** Sent to the client, which uses it only to decide what to show. */
+export const permissionsOf = (roles: readonly PlatformRole[]): Permission[] =>
+  PERMISSIONS.filter((permission) => hasPermission(roles, permission));
 
 /** Anyone with at least one permission. Staff must keep two-step verification on. */
 export const isStaff = (roles: readonly PlatformRole[]): boolean =>
