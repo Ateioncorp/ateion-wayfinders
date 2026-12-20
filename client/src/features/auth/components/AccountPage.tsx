@@ -6,6 +6,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/lib/session";
 import { useLogout } from "../hooks/useSession";
+import { DataSettings } from "./DataSettings";
+import { NameSettings } from "./NameSettings";
 import { TwoStepSettings } from "./TwoStepSettings";
 
 export function AccountPage() {
@@ -46,10 +48,17 @@ export function AccountPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-4xl leading-tight break-words sm:text-5xl">Hello, {user.displayName}</h1>
       <p className="mt-3 text-lg break-words text-muted-foreground">{user.email}</p>
+      {user.permissions.length > 0 && (
+        <Link href="/admin/resources" className={buttonVariants({ className: "mt-6" })}>
+          Open the admin tools
+        </Link>
+      )}
+      <NameSettings name={user.displayName} />
       <TwoStepSettings
         isOn={user.mfaEnabled}
         isStaff={user.roles.some((role) => role !== "learner")}
       />
+      <DataSettings email={user.email} />
       <Button
         variant="outline"
         className="mt-10"

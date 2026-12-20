@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { CheckboxField } from "@/components/ui/field";
+import { textLink } from "./AuthShell";
 
 interface ConsentFieldsProps {
   adult: UseFormRegisterReturn;
@@ -14,7 +16,18 @@ export function ConsentFields({ adult, terms, errors }: ConsentFieldsProps) {
       <legend className="sr-only">Before you start</legend>
       <CheckboxField label="I am 18 or older" error={errors.adultDeclared?.message} {...adult} />
       <CheckboxField
-        label="I accept the terms of use and privacy policy"
+        label={
+          <>
+            I accept the{" "}
+            <Link href="/terms" target="_blank" className={textLink}>
+              terms of use
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank" className={textLink}>
+              privacy policy
+            </Link>
+          </>
+        }
         error={errors.acceptTerms?.message}
         {...terms}
       />
