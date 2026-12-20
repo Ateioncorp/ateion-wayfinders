@@ -13,7 +13,7 @@ vi.mock("../api");
 
 const user = {
   id: "1", email: "a@example.test", displayName: "Asha",
-  emailVerified: true, mfaEnabled: false, roles: ["learner"],
+  emailVerified: true, mfaEnabled: false, roles: ["learner"], permissions: [],
 }; // prettier-ignore
 
 const submit = async () => {
@@ -32,7 +32,7 @@ describe("LoginForm", () => {
     vi.mocked(api.login).mockResolvedValue({ mfaRequired: false, user });
     renderWithProviders(<LoginForm />);
     await submit();
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/account"));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/home"));
     expect(sessionHint.get()).toBe(true);
   });
 
@@ -70,6 +70,6 @@ describe("LoginForm", () => {
       challengeToken: "t",
       recoveryCode: "ABCDE23456",
     });
-    expect(push).toHaveBeenCalledWith("/account");
+    expect(push).toHaveBeenCalledWith("/home");
   });
 });

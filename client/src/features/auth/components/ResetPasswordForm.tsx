@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/field";
 import { showServerErrors } from "@/lib/formErrors";
 import { sessionHint } from "@/lib/sessionHint";
 import { resetPassword } from "../api";
-import { authKeys } from "../keys";
+import { authKeys } from "@/lib/session";
 import { newPasswordSchema, type NewPasswordValues } from "../schemas";
 import { PasswordChecklist } from "./PasswordChecklist";
 import { AuthShell, textLink } from "./AuthShell";

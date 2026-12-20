@@ -4,7 +4,7 @@ import Link from "next/link";
 import { StateMessage } from "@/components/shared/StateMessage";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCurrentUser } from "../hooks/useCurrentUser";
+import { useCurrentUser } from "@/lib/session";
 import { useLogout } from "../hooks/useSession";
 import { TwoStepSettings } from "./TwoStepSettings";
 

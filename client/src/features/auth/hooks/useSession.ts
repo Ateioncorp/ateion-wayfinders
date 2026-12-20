@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
+import { nextPath } from "@/lib/nextPath";
 import { sessionHint } from "@/lib/sessionHint";
 import { logout } from "../api";
-import { authKeys } from "../keys";
+import { authKeys } from "@/lib/session";
 import type { AuthUser } from "../types";
 
 /** What happens after any successful sign-in. */
@@ -14,7 +15,7 @@ export const useFinishSignIn = () => {
     (user: AuthUser) => {
       queryClient.setQueryData(authKeys.me(), user);
       sessionHint.set();
-      router.push("/account");
+      router.push(nextPath(window.location.search));
     },
     [queryClient, router],
   );
@@ -27,7 +28,7 @@ export const useLogout = () => {
     mutationFn: logout,
     onSuccess: () => {
       sessionHint.clear();
-      queryClient.removeQueries({ queryKey: authKeys.all });
+      queryClient.clear(); // nothing personal stays behind on a shared computer
       router.push("/");
     },
   });

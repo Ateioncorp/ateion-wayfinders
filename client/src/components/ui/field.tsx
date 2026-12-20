@@ -61,6 +61,81 @@ export function Field({ label, hint, error, className, type = "text", ...props }
   );
 }
 
+interface LabelledProps {
+  label: string;
+  hint?: string;
+  error?: string;
+}
+
+const control =
+  "w-full rounded-md border border-input bg-card px-3.5 text-base transition-[border-color,box-shadow] duration-150 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-art-sage/40 focus-visible:outline-none aria-invalid:border-destructive";
+
+/** The label above a control and the hint or error below it. */
+function Labelled({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: LabelledProps & { id: string; children: ReactNode }) {
+  const note = error ?? hint;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[0.9375rem] font-semibold">
+        {label}
+      </label>
+      {children}
+      {note && (
+        <p
+          id={`${id}-note`}
+          role={error ? "alert" : undefined}
+          className={cn("mt-1.5 text-sm", error ? "text-destructive" : "text-muted-foreground")}
+        >
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const describe = (id: string, { hint, error }: Pick<LabelledProps, "hint" | "error">) => ({
+  id,
+  "aria-invalid": error ? (true as const) : undefined,
+  "aria-describedby": (error ?? hint) ? `${id}-note` : undefined,
+});
+
+type SelectFieldProps = Omit<ComponentProps<"select">, "id"> & LabelledProps;
+
+/** Pass the <option> elements as children. */
+export function SelectField({ label, hint, error, className, ...props }: SelectFieldProps) {
+  const id = useId();
+  return (
+    <Labelled id={id} label={label} hint={hint} error={error}>
+      <select
+        {...describe(id, { hint, error })}
+        className={cn(control, "h-12 cursor-pointer", className)}
+        {...props}
+      />
+    </Labelled>
+  );
+}
+
+type TextareaFieldProps = Omit<ComponentProps<"textarea">, "id"> & LabelledProps;
+
+export function TextareaField({ label, hint, error, className, ...props }: TextareaFieldProps) {
+  const id = useId();
+  return (
+    <Labelled id={id} label={label} hint={hint} error={error}>
+      <textarea
+        rows={4}
+        {...describe(id, { hint, error })}
+        className={cn(control, "py-2.5", className)}
+        {...props}
+      />
+    </Labelled>
+  );
+}
+
 interface CheckboxFieldProps extends Omit<ComponentProps<"input">, "id" | "type"> {
   label: ReactNode;
   error?: string;

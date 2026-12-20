@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { disableMfa } from "../api";
-import { authKeys } from "../keys";
+import { authKeys } from "@/lib/session";
 import { CodeForm } from "./CodeForm";
 
 /** Asks for a code first, so someone at an unlocked computer cannot turn it off. */

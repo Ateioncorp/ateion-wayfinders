@@ -6,7 +6,7 @@ import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { Button } from "@/components/ui/button";
 import { enableMfa, regenerateRecoveryCodes, startMfaSetup } from "../api";
-import { authKeys } from "../keys";
+import { authKeys } from "@/lib/session";
 import { CodeForm } from "./CodeForm";
 import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
 import { TurnOffTwoStep } from "./TurnOffTwoStep";

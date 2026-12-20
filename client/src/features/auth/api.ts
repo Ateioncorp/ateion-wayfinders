@@ -1,8 +1,8 @@
 import { apiClient } from "@/lib/apiClient";
+import { fetchMe } from "@/lib/session";
 import type { ConsentValues, LoginValues, RegisterValues } from "./schemas";
 import type { AuthUser, GoogleLoginResult, LoginResult, MfaSetup, RecoveryCodes } from "./types";
 
-export const fetchMe = () => apiClient.get<AuthUser>("/auth/me");
 export const register = (body: RegisterValues) => apiClient.post<null>("/auth/register", body);
 export const verifyEmail = (token: string) => apiClient.post<null>("/auth/verify-email", { token });
 export const resendVerification = (email: string) =>
@@ -34,3 +34,11 @@ export const disableMfa = async (body: { code: string } | { recoveryCode: string
   await fetchMe();
   return apiClient.post<null>("/auth/mfa/disable", body);
 };
+
+export const fetchAccount = () =>
+  apiClient.get<{ hasPassword: boolean; createdAt: string }>("/account");
+export const updateName = (displayName: string) =>
+  apiClient.patch<{ displayName: string }>("/account", { displayName });
+export const exportData = () => apiClient.get<unknown>("/account/export");
+export const deleteAccount = (body: { password: string } | { email: string }) =>
+  apiClient.post<null>("/account/delete", body);

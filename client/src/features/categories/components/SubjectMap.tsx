@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { StateMessage } from "@/components/shared/StateMessage";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useCategories } from "../hooks/useCategories";
@@ -57,7 +58,7 @@ function Orrery({ subjects }: { subjects: Category[] }) {
   return (
     <div className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[1fr_1.15fr]">
       <div>
-        <div aria-live="polite" className="min-h-44 sm:min-h-56">
+        <div aria-live="polite" className="min-h-60 sm:min-h-72">
           <p className="text-xl font-semibold text-premium">
             {subject.name}
             {!subject.isLive && " (coming soon)"}
@@ -68,6 +69,12 @@ function Orrery({ subjects }: { subjects: Category[] }) {
           >
             {question ?? "Where would you like to begin?"}
           </p>
+          <Link
+            href={`/explore?category=${subject.slug}`}
+            className={buttonVariants({ variant: "premium", className: "mt-6 max-w-full" })}
+          >
+            <span className="truncate">Explore {subject.name}</span>
+          </Link>
         </div>
         <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
           {subjects.map(({ id, name }, index) => (

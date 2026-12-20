@@ -55,6 +55,8 @@ export class World {
     dt: number,
     pointer: Point | null,
   ) {
+    // The browser can report no size for a moment, for example while styles load.
+    if (w <= 0 || h <= 0) return;
     const { ctx, tokens } = this;
     this.size = { w, h };
     this.scale = Math.min(h, w * 1.3) / 900;

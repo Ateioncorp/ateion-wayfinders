@@ -39,6 +39,15 @@ describe("World", () => {
     }
   });
 
+  it("waits while the canvas has no size, then draws", () => {
+    const world = new World(fakeCanvas(), tokens, { display: "serif", text: "sans-serif" });
+    const pointer = { x: 10, y: 10 };
+    for (const [w, h] of [[0, 0], [0, 600], [800, 0], [800, 600]] as const) {
+      world.render(w, h, 1, 0.4, 1, 0.016, pointer);
+    } // prettier-ignore
+    expect(world.toWorld(pointer).x).toBeGreaterThan(0);
+  });
+
   it("keeps the reader's stars, up to a limit", () => {
     const world = new World(fakeCanvas(), tokens, { display: "serif", text: "sans-serif" });
     world.render(800, 600, 1, 1, 0, 0, null);

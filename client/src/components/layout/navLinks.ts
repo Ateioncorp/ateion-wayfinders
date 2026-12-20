@@ -1,7 +1,15 @@
-/** Only sections that exist. Explore, Search and Library are added with their pages. */
 export const NAV_LINKS = [
+  { href: "/explore", label: "Explore" },
+  { href: "/library", label: "My library" },
+  { href: "/premium", label: "Premium" },
   { href: "/#how", label: "How it works" },
-  { href: "/#formats", label: "What's inside" },
-  { href: "/#subjects", label: "Subjects" },
+] as const;
+
+export const FOOTER_LINKS = [
+  { href: "/explore", label: "Explore" },
+  { href: "/premium", label: "Premium" },
   { href: "/#standards", label: "How we choose" },
+  { href: "/takedown", label: "Report a rights problem" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
 ] as const;

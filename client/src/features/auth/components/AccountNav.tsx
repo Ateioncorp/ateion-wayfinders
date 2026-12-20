@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useCurrentUser } from "../hooks/useCurrentUser";
+import { useCurrentUser } from "@/lib/session";
 import { useLogout } from "../hooks/useSession";
 
 export function AccountNav() {

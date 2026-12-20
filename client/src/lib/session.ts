@@ -1,8 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import { sessionHint } from "@/lib/sessionHint";
-import { fetchMe } from "../api";
-import { authKeys } from "../keys";
+import { apiClient } from "./apiClient";
+import { sessionHint } from "./sessionHint";
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  displayName: string;
+  emailVerified: boolean;
+  mfaEnabled: boolean;
+  roles: string[];
+  /** Only for deciding what to show. The server checks every request itself. */
+  permissions: string[];
+}
+
+export const authKeys = {
+  all: ["auth"] as const,
+  me: () => [...authKeys.all, "me"] as const,
+};
+
+export const fetchMe = () => apiClient.get<AuthUser>("/auth/me");
 
 /** The signed-in user. Guests make no request; user is then undefined and isPending false. */
 export const useCurrentUser = () => {

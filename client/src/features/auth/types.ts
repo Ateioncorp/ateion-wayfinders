@@ -1,11 +1,6 @@
-export interface AuthUser {
-  id: string;
-  email: string;
-  displayName: string;
-  emailVerified: boolean;
-  mfaEnabled: boolean;
-  roles: string[];
-}
+import type { AuthUser } from "@/lib/session";
+
+export type { AuthUser };
 
 export type LoginResult =
   { mfaRequired: false; user: AuthUser } | { mfaRequired: true; challengeToken: string };

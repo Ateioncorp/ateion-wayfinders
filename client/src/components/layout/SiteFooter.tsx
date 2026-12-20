@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NAV_LINKS } from "./navLinks";
+import { FOOTER_LINKS } from "./navLinks";
 
 export function SiteFooter() {
   return (
@@ -8,7 +8,7 @@ export function SiteFooter() {
         <p className="font-display text-3xl">Stop searching. Start discovering.</p>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-3">
-            {NAV_LINKS.map(({ href, label }) => (
+            {FOOTER_LINKS.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
