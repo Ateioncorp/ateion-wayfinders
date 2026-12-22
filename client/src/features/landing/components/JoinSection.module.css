@@ -13,18 +13,17 @@
     var(--world-dawn-mid) 78%
   );
 }
-.sun {
+.glow {
   position: absolute;
   top: 78%;
   left: 50%;
   width: min(60vw, 34rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--art-snow);
-  box-shadow: 0 0 9rem 5rem color-mix(in srgb, var(--art-snow) 70%, transparent);
+  background: radial-gradient(var(--art-snow), color-mix(in srgb, var(--premium) 45%, transparent) 45%, transparent 70%);
   transform: translate(-50%, calc(30% - var(--p) * 130%));
 }
-.hills {
+.books {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
