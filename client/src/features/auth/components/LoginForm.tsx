@@ -45,7 +45,7 @@ export function LoginForm() {
 
   return (
     <AuthShell
-      chapter="night"
+      chapter="library"
       title="Welcome back"
       intro={
         <p>

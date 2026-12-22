@@ -37,7 +37,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (save.isSuccess) {
     return (
       <AuthShell
-        chapter="route"
+        chapter="path"
         title="Password changed"
         intro={<p>All your devices were logged out. Log in with the new password.</p>}
       >

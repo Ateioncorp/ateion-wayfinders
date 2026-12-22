@@ -8,6 +8,7 @@
 - **Admin (`/admin`, Phase 1):** resources with rights check, publish, archive and Handpicked; CSV import with preview (300 rows); categories; reports (takedown, broken link, topic request).
 - **Premium (Phase 1):** plans, locked preview, and a waitlist that charges nothing and can be left from the account, the page or the email link.
 - **Account (Phase 1):** change name, download data, delete account. Draft `/terms` and `/privacy`.
+- **Landing look:** the opening story follows a learner at a study desk (`components/illustrations/StudyScene.tsx`) through one evening: question, tab storm, clear path, Wayfinders, their shelf. The same scene sits beside the sign-in forms. It replaced the hiking scene and archway.
 - Phase 1 is built. Not done: adding real resources and checking the pages on a phone and a laptop. Next: Phase 2.
 
 ## Decisions

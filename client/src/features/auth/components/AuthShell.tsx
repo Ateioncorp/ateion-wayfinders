@@ -1,18 +1,26 @@
 import type { ReactNode } from "react";
-import { ArchScene, type Chapter } from "@/components/illustrations/ArchScene";
+import { StudyScene, type Chapter } from "@/components/illustrations/StudyScene";
 
 interface AuthShellProps {
   title: string;
   intro?: ReactNode;
   chapter: Chapter;
-  litStars?: number;
+  /** Books on the learner's shelf. */
+  saved?: number;
   /** Says what the picture is showing, when it answers to the form. */
   caption?: string;
   children?: ReactNode;
 }
 
-/** The form beside the arch. Phones show the form only. */
-export function AuthShell({ title, intro, chapter, litStars, caption, children }: AuthShellProps) {
+/** The form beside the study. Phones show the form only. */
+export function AuthShell({
+  title,
+  intro,
+  chapter,
+  saved = 3,
+  caption,
+  children,
+}: AuthShellProps) {
   return (
     <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 py-12 sm:px-6 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-2 lg:py-16">
       <div className="mx-auto w-full max-w-md">
@@ -21,7 +29,11 @@ export function AuthShell({ title, intro, chapter, litStars, caption, children }
         <div className="mt-8 space-y-5">{children}</div>
       </div>
       <figure className="hidden lg:block">
-        <ArchScene chapter={chapter} litStars={litStars} className="w-full" />
+        <StudyScene
+          chapter={chapter}
+          saved={saved}
+          className="w-full overflow-hidden rounded-3xl shadow-lg"
+        />
         {caption && (
           <figcaption className="mt-6 text-center text-lg text-muted-foreground">
             {caption}

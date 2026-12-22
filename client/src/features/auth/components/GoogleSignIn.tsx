@@ -86,7 +86,7 @@ export function GoogleFollowUp({ result, idToken }: Parameters<GoogleSignInProps
   }
   return (
     <AuthShell
-      chapter="route"
+      chapter="path"
       title="One last thing"
       intro={<p>Confirm these two points and your account is ready.</p>}
     >

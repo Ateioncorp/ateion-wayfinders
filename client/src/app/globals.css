@@ -46,8 +46,24 @@
   --art-night-top: #0e1638;
   --art-night-low: #47528c;
   --art-skin: #a9683f;
-  --art-fox: #e0763a;
+  --art-skin-deep: #7f4a2a;
+  --art-blush: #e2867a;
+  --art-hair: #2b1f1b;
+  --art-hair-light: #5a4038;
+  --art-cat: #8c93a8;
+  --art-cat-deep: #5d6377;
   --art-snow: #fff6e6;
+  --art-wood: #c98f5e;
+  --art-wood-deep: #8d5a36;
+  --art-cork: #d9ad7c;
+  --art-steel: #2a3340;
+  --art-silver: #cfd4da;
+
+  /* The study's wall, per chapter of the opening story. */
+  --room-dawn: #f7e3c8;
+  --room-storm: #3a4360;
+  --room-day: #dcebdf;
+  --room-evening: #172048;
 
   /* The world's light, per mood: sky from top to horizon, then far and near land. */
   --world-dawn-top: #5f9bb5;
@@ -106,6 +122,9 @@
   --color-art-sage: var(--art-sage);
   --color-art-sand: var(--art-sand);
   --color-art-ink: var(--art-ink);
+  --color-art-leaf: var(--art-leaf);
+  --color-art-steel: var(--art-steel);
+  --color-art-silver: var(--art-silver);
   --color-art-night-low: var(--art-night-low);
   --color-world-day-top: var(--world-day-top);
   --color-world-dusk-mid: var(--world-dusk-mid);

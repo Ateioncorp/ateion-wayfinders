@@ -44,7 +44,7 @@ export function RegisterForm() {
   if (create.isSuccess) {
     return (
       <AuthShell
-        chapter="route"
+        chapter="path"
         title="Check your email"
         intro={
           <p>
@@ -58,18 +58,18 @@ export function RegisterForm() {
     );
   }
 
-  // One star for each finished field; the last one lights when the whole form is ready.
+  // One book on the shelf for each finished field, and one more when the whole form is ready.
   const finished = FIELDS.filter(
     (name) => registerSchema.shape[name].safeParse(values[name]).success,
   );
-  const litStars = finished.length + (finished.length === FIELDS.length ? 1 : 0);
+  const saved = finished.length + (finished.length === FIELDS.length ? 1 : 0);
 
   return (
     <AuthShell
-      chapter="night"
-      litStars={litStars}
-      caption="A star lights up for each step you finish."
-      title="Start your map"
+      chapter="library"
+      saved={saved}
+      caption="A book joins your shelf for each step you finish."
+      title="Start your library"
       intro={
         <p>
           Free to join. Already have an account?{" "}

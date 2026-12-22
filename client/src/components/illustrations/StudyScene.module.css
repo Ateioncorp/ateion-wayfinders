@@ -1,0 +1,991 @@
+/*
+ * The study. Every layer rests in its usual state; data-chapter and data-pose on the scene say
+ * what changes. --mx and --my (-1 to 1) follow the pointer.
+ */
+.scene {
+  --ease: cubic-bezier(0.33, 0, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --wall: var(--room-dawn);
+  --glow: var(--world-day-top);
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  aspect-ratio: 1000 / 720;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--wall);
+  transition: background-color 900ms var(--ease);
+}
+.scene:is([data-chapter="path"], [data-chapter="wayfinders"]) {
+  --wall: var(--room-day);
+  --glow: var(--premium);
+}
+.scene[data-chapter="storm"] {
+  --wall: var(--room-storm);
+  --glow: var(--destructive);
+}
+.scene[data-chapter="library"] {
+  --wall: var(--room-evening);
+}
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Parts that turn or grow do so around points of the drawing. */
+.art * {
+  transform-box: view-box;
+}
+
+/* ---------- Camera: each chapter frames the scene differently ---------- */
+.camera,
+.shake {
+  position: absolute;
+  inset: 0;
+}
+.camera {
+  transition: transform 1400ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.scene[data-chapter="question"] .camera {
+  transform: translate(5%, 6%) scale(1.12);
+}
+.scene[data-chapter="storm"] .camera {
+  transform: scale(1.03);
+}
+.scene[data-chapter="path"] .camera {
+  transform: translate(-3%, 3%) scale(1.06);
+}
+.scene[data-chapter="wayfinders"] .camera {
+  transform: translate(-9%, 7%) scale(1.16);
+}
+
+/* ---------- Depth: layers move apart as the pointer moves ---------- */
+.layerBack,
+.layerMid {
+  transition: transform 500ms var(--ease);
+}
+.layerBack {
+  transform: translate(calc(var(--mx) * -12px), calc(var(--my) * -7px));
+}
+.layerMid {
+  transform: translate(calc(var(--mx) * 5px), calc(var(--my) * 3px));
+}
+
+/* ---------- The learner ---------- */
+.pose {
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+}
+.scene[data-pose="work"] .work,
+.scene[data-pose="think"] .think,
+.scene[data-pose="despair"] .despair,
+.scene[data-pose="cheer"] .cheer,
+.scene[data-pose="relax"] .relax {
+  opacity: 1;
+}
+.body {
+  transform-origin: 420px 600px;
+}
+.head {
+  transform-origin: 420px 440px;
+  rotate: -3deg;
+  transition: rotate 700ms var(--spring);
+}
+.scene[data-chapter="question"] .head {
+  rotate: 8deg;
+}
+.scene[data-chapter="storm"] .head {
+  rotate: 0deg;
+}
+.scene[data-chapter="path"] .head {
+  rotate: -5deg;
+}
+.scene[data-chapter="wayfinders"] .head {
+  rotate: 5deg;
+}
+.scene[data-chapter="library"] .head {
+  rotate: -9deg;
+}
+
+/* Eyes: follow the pointer, blink, and look where the story is */
+.pupil {
+  --lx: 0px;
+  --ly: 0px;
+  transform: translate(calc(var(--mx) * 3.5px + var(--lx)), calc(var(--my) * 3px + var(--ly)));
+  transition:
+    transform 160ms linear,
+    scale 300ms var(--spring);
+}
+.pupil * {
+  transform-box: fill-box;
+}
+.scene[data-chapter="question"] .pupil {
+  --lx: -2px;
+  --ly: -5px;
+}
+.scene[data-chapter="wayfinders"] .pupil {
+  --lx: 4px;
+  --ly: -1px;
+}
+.scene[data-chapter="storm"] .pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0.7;
+}
+.lid {
+  transform-box: fill-box;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.closedEye {
+  display: none;
+}
+.scene[data-chapter="library"] .openEye {
+  display: none;
+}
+.scene[data-chapter="library"] .closedEye {
+  display: inline;
+}
+
+.browL,
+.browR {
+  transform-box: fill-box;
+  transition: transform 400ms var(--spring);
+}
+.browL {
+  transform-origin: left center;
+}
+.browR {
+  transform-origin: right center;
+}
+.scene:is([data-chapter="question"], [data-chapter="path"]) :is(.browL, .browR) {
+  transform: translateY(-6px);
+}
+.scene[data-chapter="storm"] .browL {
+  transform: rotate(-16deg);
+}
+.scene[data-chapter="storm"] .browR {
+  transform: rotate(16deg);
+}
+
+.mouth {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 200ms;
+}
+.scene:is([data-chapter="curious"], [data-chapter="wayfinders"]) .smile,
+.scene[data-chapter="question"] .oh,
+.scene[data-chapter="storm"] .wobble,
+.scene[data-chapter="path"] .grin,
+.scene[data-chapter="library"] .content {
+  opacity: 1;
+}
+.blush {
+  opacity: 0.35;
+  transition: opacity 500ms;
+}
+.scene:is([data-chapter="path"], [data-chapter="library"]) .blush {
+  opacity: 0.75;
+}
+.screenLight {
+  fill: var(--glow);
+  opacity: 0.16;
+  transition:
+    fill 600ms,
+    opacity 600ms;
+  pointer-events: none;
+}
+.scene[data-chapter="library"] .screenLight {
+  opacity: 0.24;
+}
+.sweat,
+.wonder {
+  opacity: 0;
+}
+
+/* ---------- The room ---------- */
+.halo {
+  opacity: 0;
+  transition: opacity 800ms;
+}
+.scene[data-chapter="library"] .halo {
+  opacity: 0.35;
+}
+.kept {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hourHand,
+.minuteHand {
+  transform-origin: 300px 160px;
+  transition: rotate 1600ms var(--ease);
+}
+.hourHand {
+  rotate: 120deg;
+}
+.minuteHand {
+  rotate: 0deg;
+}
+.scene[data-chapter="question"] .hourHand {
+  rotate: 128deg;
+}
+.scene[data-chapter="question"] .minuteHand {
+  rotate: 90deg;
+}
+.scene[data-chapter="path"] .hourHand {
+  rotate: 210deg;
+}
+.scene[data-chapter="path"] .minuteHand {
+  rotate: 720deg;
+}
+.scene[data-chapter="wayfinders"] .hourHand {
+  rotate: 225deg;
+}
+.scene[data-chapter="wayfinders"] .minuteHand {
+  rotate: 900deg;
+}
+.scene[data-chapter="library"] .hourHand {
+  rotate: 270deg;
+}
+.scene[data-chapter="library"] .minuteHand {
+  rotate: 1440deg;
+}
+.secondHand {
+  transform-origin: 300px 160px;
+}
+.beam {
+  opacity: 0.6;
+  transition: opacity 600ms;
+}
+.scene[data-chapter="storm"] .beam {
+  opacity: 0.2;
+}
+.cone {
+  opacity: 0;
+  transition: opacity 900ms;
+}
+.scene[data-chapter="library"] .cone {
+  opacity: 1;
+}
+.bulb {
+  transition: fill 600ms;
+}
+.scene[data-chapter="library"] .bulb {
+  fill: var(--premium);
+}
+.pings {
+  opacity: 0;
+  transform-origin: 616px 508px;
+  scale: 0;
+  transition:
+    opacity 200ms,
+    scale 400ms var(--spring);
+}
+.scene[data-chapter="storm"] .pings {
+  opacity: 1;
+  scale: 1;
+}
+.phoneScreen {
+  transition: fill 300ms;
+}
+.scene[data-chapter="storm"] .phoneScreen {
+  fill: var(--premium);
+}
+.catAwake {
+  display: none;
+}
+.scene[data-chapter="storm"] .catAwake {
+  display: inline;
+}
+.scene[data-chapter="storm"] .catAsleep,
+.scene[data-chapter="storm"] .zzz {
+  display: none;
+}
+.catHead {
+  transition: transform 400ms var(--spring);
+}
+.scene[data-chapter="storm"] .catHead {
+  transform: translateY(-8px) rotate(-6deg);
+  transform-origin: 860px 510px;
+}
+
+/* ---------- The screen, floating beside the laptop ---------- */
+.windowSpot {
+  position: absolute;
+  top: 8%;
+  left: 58.4%;
+  width: 39.6%;
+  height: 55%;
+  container-type: inline-size;
+  perspective: 1100px;
+}
+.windowTilt {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(calc(-9deg + var(--mx) * 7deg)) rotateX(calc(var(--my) * -5deg))
+    translateX(calc(var(--mx) * 10px));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease);
+}
+.window {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0.6cqw solid var(--art-ink);
+  border-radius: 3cqw;
+  background: var(--background);
+  box-shadow:
+    0 2.4cqw 0 color-mix(in srgb, var(--art-ink) 85%, transparent),
+    0 6cqw 10cqw color-mix(in srgb, var(--art-ink) 35%, transparent);
+  text-align: left;
+}
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  border-bottom: 0.5cqw solid var(--art-ink);
+  background: var(--muted);
+  padding: 1.8cqw 2.6cqw;
+}
+
+/* Pages wipe in from the top */
+.page {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 650ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+.page[data-on] {
+  clip-path: inset(0 0 0 0);
+  transition-delay: 150ms;
+}
+.typed {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.page[data-on] .typed {
+  animation: type 1.5s steps(var(--chars, 20)) 500ms forwards;
+}
+.caret {
+  width: 0.6cqw;
+  height: 4.4cqw;
+  flex-shrink: 0;
+  margin-left: -1cqw;
+  background: var(--primary);
+}
+.pop {
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 300ms,
+    scale 500ms var(--spring);
+}
+.page[data-on] .pop {
+  opacity: 1;
+  scale: 1;
+  transition-delay: calc(500ms + var(--delay));
+}
+.adBanner {
+  background: linear-gradient(
+    90deg,
+    var(--premium),
+    var(--art-clay),
+    var(--premium),
+    var(--art-clay)
+  );
+  background-size: 300% 100%;
+  color: var(--art-ink);
+  text-align: center;
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--border), var(--muted), var(--border));
+  background-size: 200% 100%;
+}
+.popup {
+  position: absolute;
+  top: 34%;
+  left: 15%;
+  width: 70%;
+  padding: 3.4cqw;
+  border: 0.5cqw solid var(--art-ink);
+  border-radius: 2cqw;
+  background: var(--card);
+  box-shadow: 0 1.4cqw 0 var(--art-ink);
+  scale: 0;
+  rotate: -4deg;
+  transition: scale 500ms var(--spring) 700ms;
+}
+.page[data-on] .popup {
+  scale: 1;
+}
+.trail {
+  position: absolute;
+  top: 2cqw;
+  bottom: 6cqw;
+  left: 3.3cqw;
+  width: 0.5cqw;
+  background: repeating-linear-gradient(var(--primary) 0 1.6cqw, transparent 1.6cqw 2.8cqw);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1100ms var(--ease);
+}
+.page[data-on] .trail {
+  transform: none;
+  transition-delay: 400ms;
+}
+.step {
+  opacity: 0;
+  translate: -6cqw 0;
+  transition:
+    opacity 400ms,
+    translate 600ms var(--spring);
+}
+.page[data-on] .step {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(450ms + var(--delay));
+}
+.tick {
+  scale: 0;
+  transition: scale 450ms var(--spring);
+}
+.page[data-on] .tick {
+  scale: 1;
+  transition-delay: calc(1300ms + var(--delay) * 2);
+}
+.card {
+  opacity: 0;
+  transform: perspective(400px) rotateX(-70deg) translateY(4cqw);
+  transform-origin: top;
+  transition:
+    opacity 400ms,
+    transform 700ms var(--spring);
+}
+.page[data-on] .card {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(450ms + var(--delay));
+}
+.fill {
+  width: 0;
+  transition: width 1400ms var(--ease);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--art-snow) 60%, transparent),
+    transparent
+  );
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+}
+.page[data-on] .fill {
+  width: 100%;
+  transition-delay: 500ms;
+}
+
+/* ---------- Thought bubble ---------- */
+.bubble {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  width: 31%;
+  border: 0.45cqw solid var(--art-ink);
+  border-radius: 3cqw;
+  background: var(--card);
+  box-shadow: 0 0.9cqw 0 var(--art-ink);
+  padding: 1.6cqw 2cqw;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 2.3cqw;
+  line-height: 1.15;
+  opacity: 0;
+  scale: 0.2;
+  transform-origin: 85% 120%;
+  transition:
+    opacity 250ms,
+    scale 600ms var(--spring);
+}
+.scene[data-chapter="question"] .bubble {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 500ms;
+}
+.bubbleText {
+  display: block;
+}
+.dotBig,
+.dotSmall {
+  position: absolute;
+  border: 0.4cqw solid var(--art-ink);
+  border-radius: 50%;
+  background: var(--card);
+}
+.dotBig {
+  right: 10%;
+  bottom: -3.6cqw;
+  width: 2.6cqw;
+  height: 2.6cqw;
+}
+.dotSmall {
+  right: 2%;
+  bottom: -6.2cqw;
+  width: 1.6cqw;
+  height: 1.6cqw;
+}
+
+/* ---------- Confetti when the path appears ---------- */
+.confetti {
+  position: absolute;
+  top: 35%;
+  left: 78%;
+}
+.confetti span {
+  position: absolute;
+  width: 1.1cqw;
+  height: 1.8cqw;
+  border-radius: 0.3cqw;
+  background: var(--colour);
+  opacity: 0;
+}
+.scene[data-chapter="path"] .confetti span {
+  animation: burst 1600ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(700ms + var(--delay)) both;
+}
+
+/* ---------- Ongoing motion, only for those who want it ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .body {
+    animation: breathe 4.2s ease-in-out infinite;
+  }
+  .scene:is([data-chapter="curious"], [data-chapter="wayfinders"]) .head {
+    animation: nod 2.8s ease-in-out infinite;
+  }
+  .scene[data-chapter="storm"] .head {
+    animation: no 1.4s ease-in-out infinite;
+  }
+  .scene[data-chapter="library"] .head {
+    animation: nod 5s ease-in-out infinite;
+  }
+  .lid {
+    animation: blink 4.6s infinite;
+  }
+  .glint {
+    animation: glint 6s ease-in-out infinite;
+  }
+  .strings {
+    transform-origin: 420px 462px;
+    animation: swing 3.4s ease-in-out infinite;
+  }
+  .typeL {
+    animation: tap 260ms ease-in-out infinite alternate;
+  }
+  .typeR {
+    animation: tap 260ms ease-in-out 130ms infinite alternate;
+  }
+  .cheerL {
+    transform-origin: 338px 468px;
+    animation: pump 520ms ease-in-out infinite alternate;
+  }
+  .cheerR {
+    transform-origin: 502px 468px;
+    animation: pump 520ms ease-in-out 260ms infinite alternate-reverse;
+  }
+  .scene[data-chapter="question"] .oh {
+    animation: hmm 1.6s ease-in-out infinite;
+  }
+  .scene[data-chapter="storm"] .wobble {
+    animation: jitter 300ms steps(2) infinite;
+  }
+  .scene[data-chapter="storm"] .sweat {
+    animation: drip 1.5s ease-in infinite;
+  }
+  .scene[data-chapter="question"] .wonder {
+    opacity: 1;
+  }
+  .scene[data-chapter="question"] .wonder text {
+    animation: wonder 2.4s ease-out infinite;
+  }
+  .scene[data-chapter="question"] .wonder text:nth-child(2) {
+    animation-delay: 0.8s;
+  }
+  .scene[data-chapter="question"] .wonder text:nth-child(3) {
+    animation-delay: 1.6s;
+  }
+  .scene[data-chapter="storm"] .shake {
+    animation: quake 2.2s ease-in-out infinite;
+  }
+
+  .bulbLight {
+    animation: twinkle 2.6s ease-in-out var(--delay) infinite;
+  }
+  .scene[data-chapter="storm"] .bulbLight {
+    animation: flicker 900ms steps(3) calc(var(--i) * 70ms) infinite;
+  }
+  .vine {
+    transform-origin: 226px 200px;
+    animation: sway 5s ease-in-out infinite;
+  }
+  .kept.on {
+    animation: fly 1100ms cubic-bezier(0.3, 0.6, 0.3, 1) var(--delay) both;
+  }
+  .secondHand {
+    animation: spin 60s steps(60) infinite;
+  }
+  .scene[data-chapter="storm"] .minuteHand {
+    animation: spin 0.8s linear infinite;
+  }
+  .scene[data-chapter="storm"] .hourHand {
+    animation: spin 9s linear infinite;
+  }
+  .beam,
+  .lidGlow {
+    animation: pulse 3.2s ease-in-out infinite;
+  }
+  .steam path {
+    animation: steam 3s ease-in-out var(--delay, 0ms) infinite;
+  }
+  .scene[data-chapter="storm"] .phone {
+    transform-origin: 598px 578px;
+    animation: buzz 1s ease-in-out infinite;
+  }
+  .tail {
+    transform-origin: 956px 506px;
+    animation: swish 2.8s ease-in-out infinite;
+  }
+  .scene[data-chapter="storm"] .tail {
+    animation: swish 0.45s ease-in-out infinite;
+  }
+  .catBody {
+    transform-origin: 908px 524px;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .zzz text {
+    animation: zzz 3s ease-out var(--delay) infinite;
+  }
+
+  .windowSpot {
+    animation: float 6s ease-in-out infinite;
+  }
+  .page[data-on] .typed + .caret,
+  .caret {
+    animation: blinkCaret 1s steps(1) infinite;
+  }
+  .page[data-on].glitch {
+    animation: glitch 2.6s steps(1) infinite;
+  }
+  .adBanner {
+    animation: slide 2s linear infinite;
+  }
+  .shimmer {
+    animation: slide 1.4s linear var(--delay) infinite;
+  }
+  .page[data-on] .popup {
+    animation: nag 1.8s ease-in-out 1.4s infinite;
+  }
+  .page[data-on] .fill {
+    animation: sheen 1.8s ease-in-out 2s infinite;
+  }
+  .spin {
+    animation: spinOnly 1s linear infinite;
+  }
+  .scene[data-chapter="question"] .bubble {
+    animation: float 4s ease-in-out 1.1s infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.015);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: translateY(3px) rotate(1.5deg);
+  }
+}
+@keyframes no {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(0);
+  }
+  96% {
+    transform: scaleY(1);
+  }
+}
+@keyframes glint {
+  0%,
+  65% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(56px);
+  }
+}
+@keyframes swing {
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes tap {
+  to {
+    transform: translateY(4px);
+  }
+}
+@keyframes pump {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes hmm {
+  50% {
+    transform: scale(0.75, 1.15);
+  }
+}
+@keyframes jitter {
+  to {
+    transform: translateX(1.5px);
+  }
+}
+@keyframes drip {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes wonder {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.1);
+  }
+}
+@keyframes quake {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20% {
+    transform: translate(-3px, 1px) rotate(-0.3deg);
+  }
+  8%,
+  16%,
+  24% {
+    transform: translate(3px, -1px) rotate(0.3deg);
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes flicker {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+@keyframes sway {
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes fly {
+  0% {
+    opacity: 0;
+    transform: translate(640px, -120px) rotate(-200deg) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(220px, -200px) rotate(-60deg) scale(1.15);
+  }
+  85% {
+    transform: translate(0, 8px) rotate(4deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spinOnly {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-6px);
+  }
+}
+@keyframes buzz {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  8%,
+  24% {
+    transform: rotate(-6deg);
+  }
+  16%,
+  32% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes swish {
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -22px);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-1.4cqw);
+  }
+}
+@keyframes blinkCaret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes type {
+  to {
+    max-width: 100%;
+  }
+}
+@keyframes glitch {
+  0%,
+  86%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+  88% {
+    transform: translateX(-1.4cqw) skewX(-6deg);
+    filter: hue-rotate(60deg);
+  }
+  92% {
+    transform: translateX(1.2cqw) skewX(5deg);
+  }
+  96% {
+    transform: translateX(-0.4cqw);
+    filter: saturate(3);
+  }
+}
+@keyframes slide {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes nag {
+  0%,
+  60%,
+  100% {
+    rotate: -4deg;
+  }
+  70% {
+    rotate: 3deg;
+  }
+  80% {
+    rotate: -6deg;
+  }
+  90% {
+    rotate: 2deg;
+  }
+}
+@keyframes sheen {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.5)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 16cqw)) rotate(var(--spin)) scale(0.9);
+  }
+}
