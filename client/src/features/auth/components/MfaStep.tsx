@@ -24,7 +24,7 @@ export function MfaStep({ challengeToken, onStartAgain }: MfaStepProps) {
 
   return (
     <AuthShell
-      chapter="night"
+      chapter="library"
       title={kind === "app" ? "Enter your code" : "Use a recovery code"}
       intro={
         <p>

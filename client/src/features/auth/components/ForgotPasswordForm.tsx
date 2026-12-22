@@ -27,7 +27,7 @@ export function ForgotPasswordForm() {
   if (send.isSuccess) {
     return (
       <AuthShell
-        chapter="route"
+        chapter="path"
         title="Check your email"
         intro={
           <p>

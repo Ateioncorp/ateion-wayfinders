@@ -12,7 +12,7 @@ export function VerifyEmail({ token }: { token: string }) {
   const verify = useMutation({ mutationFn: () => verifyEmail(token) });
   if (verify.isSuccess) {
     return (
-      <AuthShell chapter="route" title="You're in" intro={<p>Your email is confirmed.</p>}>
+      <AuthShell chapter="path" title="You're in" intro={<p>Your email is confirmed.</p>}>
         <Link href="/login" className={buttonVariants()}>
           Log in
         </Link>
