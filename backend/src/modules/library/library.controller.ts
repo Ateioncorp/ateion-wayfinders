@@ -8,9 +8,14 @@ import type {
   CollectionItemParams,
   CollectionParams,
   CreateCollectionBody,
+  CreateGoalBody,
+  GoalIdParams,
+  GoalListQuery,
   LibraryListQuery,
   LibraryResourceParams,
+  ResourceProgressBody,
   UpdateCollectionBody,
+  UpdateGoalBody,
 } from "./library.validators.js";
 
 const listQuery = (req: Request) => req.query as unknown as LibraryListQuery; // parsed by validate
@@ -92,4 +97,67 @@ export const removeCollectionItem: RequestHandler<CollectionItemParams> = async 
   const { id, resourceId } = req.params;
   await libraryService.removeItem(id, currentUser(req).id, resourceId);
   sendResponse(res, true, null, "Removed from the collection");
+};
+
+export const setProgress: RequestHandler<
+  LibraryResourceParams,
+  unknown,
+  ResourceProgressBody
+> = async (req, res) => {
+  const progress = await libraryService.setProgress(
+    currentUser(req).id,
+    req.params.resourceId,
+    req.body,
+  );
+  sendResponse(res, true, progress, "Progress saved");
+};
+
+export const listProgress: RequestHandler = async (req, res) => {
+  sendResponse(
+    res,
+    true,
+    await libraryService.progress(currentUser(req).id, listQuery(req)),
+    "Progress",
+  );
+};
+
+export const listNotes: RequestHandler = async (req, res) => {
+  sendResponse(
+    res,
+    true,
+    await libraryService.notes(currentUser(req).id, listQuery(req)),
+    "Notes",
+  );
+};
+
+export const listHistory: RequestHandler = async (req, res) => {
+  sendResponse(
+    res,
+    true,
+    await libraryService.history(currentUser(req).id, listQuery(req)),
+    "History",
+  );
+};
+
+export const listGoals: RequestHandler = async (req, res) => {
+  const query = req.query as unknown as GoalListQuery; // parsed by validate
+  sendResponse(res, true, await libraryService.goals(currentUser(req).id, query), "Goals");
+};
+
+export const createGoal: RequestHandler<object, unknown, CreateGoalBody> = async (req, res) => {
+  const goal = await libraryService.createGoal(currentUser(req).id, req.body);
+  sendResponse(res, true, goal, "Goal created", STATUS_CODES.CREATED);
+};
+
+export const updateGoal: RequestHandler<GoalIdParams, unknown, UpdateGoalBody> = async (
+  req,
+  res,
+) => {
+  const goal = await libraryService.updateGoal(currentUser(req).id, req.params.id, req.body);
+  sendResponse(res, true, goal, "Goal saved");
+};
+
+export const deleteGoal: RequestHandler<GoalIdParams> = async (req, res) => {
+  await libraryService.deleteGoal(currentUser(req).id, req.params.id);
+  sendResponse(res, true, null, "Goal deleted");
 };

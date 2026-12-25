@@ -24,6 +24,8 @@ export interface ResourceCard {
   durationMinutes: number | null;
   category: CategoryRef | null;
   creators: string[];
+  qualityLabels?: string[];
+  qualityLabelSlugs?: string[];
 }
 
 export interface ResourceDetail extends ResourceCard {
@@ -35,6 +37,7 @@ export interface ResourceDetail extends ResourceCard {
   tags: string[];
   categories: CategoryRef[];
   related: ResourceCard[];
+  interdisciplinaryLinks?: { why: string | null; resource: ResourceCard }[];
 }
 
 export interface FilterOptions {
@@ -53,4 +56,37 @@ export interface CollectionSummary extends Collection {
 }
 export interface CollectionDetail extends Collection {
   items: ResourceCard[];
+}
+
+export interface ProgressItem {
+  resource: ResourceCard;
+  status: "not_started" | "in_progress" | "completed";
+  note: string | null;
+  completedAt: string | null;
+  updatedAt: string;
+}
+export interface NoteItem {
+  resource: ResourceCard;
+  status: string;
+  note: string;
+  updatedAt: string;
+}
+export interface LearningGoal {
+  id: string;
+  title: string;
+  description: string | null;
+  targetDate: string | null;
+  status: "active" | "achieved" | "archived";
+  achievedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface EntitlementSummary {
+  premium: boolean;
+  entitlements: {
+    source: string;
+    startsAt: string;
+    endsAt: string | null;
+    plan: { code: string; name: string };
+  }[];
 }

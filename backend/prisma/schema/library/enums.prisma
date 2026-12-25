@@ -13,3 +13,11 @@ enum ProgressStatus {
 
   @@map("progress_status")
 }
+
+enum GoalStatus {
+  active
+  achieved
+  archived
+
+  @@map("goal_status")
+}

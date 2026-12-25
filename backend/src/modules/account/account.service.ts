@@ -1,16 +1,11 @@
 import { recordAudit } from "@/lib/audit.js";
-import { sendMail, type Mail } from "@/lib/mailer.js";
+import { accountDeletedMail } from "@/lib/emailTemplates.js";
+import { sendMail } from "@/lib/mailer.js";
 import { verifyPassword } from "@/lib/password.js";
 import { prisma } from "@/lib/prisma.js";
 import { ApiError } from "@/utils/ApiError.js";
 import { STATUS_CODES } from "@/utils/statusCodes.js";
 import type { DeleteAccountBody, UpdateAccountBody } from "./account.validators.js";
-
-const deletedMail = (to: string): Mail => ({
-  to,
-  subject: "Your ATEION Wayfinders account is deleted",
-  text: "Your account, saved resources, collections and history are deleted. This is the last email we send to this address.",
-});
 
 const resourceRef = { select: { title: true, slug: true } } as const;
 
@@ -160,6 +155,6 @@ export const accountService = {
         entityId: userId,
       });
     });
-    await sendMail(deletedMail(user.email));
+    await sendMail(accountDeletedMail(user.email));
   },
 };

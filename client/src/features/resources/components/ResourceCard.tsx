@@ -31,6 +31,11 @@ export function ResourceCard({ resource }: { resource: Card }) {
             Premium
           </span>
         )}
+        {resource.qualityLabels?.map((label) => (
+          <span key={label} className="rounded-sm bg-secondary px-2 py-0.5 font-semibold">
+            {label}
+          </span>
+        ))}
         <span>{formatName(format)}</span>
         <span>{LEVELS[difficulty]}</span>
         {durationMinutes && <span>{durationText(durationMinutes)}</span>}

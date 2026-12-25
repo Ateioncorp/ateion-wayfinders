@@ -1,4 +1,4 @@
-import { hasPermission } from "@/config/permissions.js";
+import { hasPermission, type Permission } from "@/config/permissions.js";
 import { Prisma, type PlatformRole, type WorkflowStatus } from "@/generated/prisma/client.js";
 import { recordAudit } from "@/lib/audit.js";
 import { sha256 } from "@/lib/crypto.js";
@@ -12,9 +12,12 @@ import { readDetails } from "./resources.cards.js";
 import { HANDPICKED_SLUG } from "./resources.service.js";
 import type {
   AdminListQuery,
+  BulkEditBody,
   CreateResourceBody,
+  ResourceLinkBody,
   RightsBody,
   UpdateResourceBody,
+  WorkflowTransitionBody,
 } from "./resources.validators.js";
 
 type Tx = Prisma.TransactionClient;
@@ -154,6 +157,10 @@ const adminSelect = {
     where: { collection: { slug: HANDPICKED_SLUG } },
     select: { collectionId: true },
   },
+  resourceQualityLabels: {
+    select: { label: { select: { id: true, name: true, slug: true } } },
+    orderBy: { label: { name: "asc" } },
+  },
 } satisfies Prisma.ResourceSelect;
 
 const toAdminResource = ({
@@ -162,6 +169,7 @@ const toAdminResource = ({
   resourceCreators,
   resourceTags,
   collectionItems,
+  resourceQualityLabels,
   ...row
 }: Prisma.ResourceGetPayload<{ select: typeof adminSelect }>) => ({
   ...row,
@@ -172,10 +180,42 @@ const toAdminResource = ({
   prerequisites: readDetails(details).prerequisites ?? [],
   durationMinutes: readDetails(details).durationMinutes ?? null,
   isHandpicked: collectionItems.length > 0,
+  qualityLabels: resourceQualityLabels.map(({ label }) => label),
 });
 
 const load = async (tx: Tx, id: string) =>
   toAdminResource(await tx.resource.findUniqueOrThrow({ where: { id }, select: adminSelect }));
+
+type LoadedResource = Awaited<ReturnType<typeof load>>;
+
+const checkPublishable = async (tx: Tx, resource: LoadedResource) => {
+  if (resource.rightsStatus !== "cleared") throw refuse("Check the rights before publishing");
+  if (!resource.summary) throw refuse("Write a summary before publishing");
+  if (!resource.primaryCategoryId) throw refuse("Choose a main category before publishing");
+  if (resource.tier === "premium") {
+    const licence =
+      resource.licenceId && (await tx.licence.findUnique({ where: { id: resource.licenceId } }));
+    if (!licence || !licence.allowsCommercial) {
+      throw refuse("Premium needs a licence that allows commercial use");
+    }
+  }
+};
+
+const setQualityLabelsInTx = async (tx: Tx, resourceId: string, labelIds: string[]) => {
+  const ids = [...new Set(labelIds)];
+  if (
+    ids.length > 0 &&
+    (await tx.qualityLabel.count({ where: { id: { in: ids } } })) !== ids.length
+  ) {
+    throw refuse("Choose quality labels from the list");
+  }
+  await tx.resourceQualityLabel.deleteMany({ where: { resourceId } });
+  if (ids.length > 0) {
+    await tx.resourceQualityLabel.createMany({
+      data: ids.map((labelId) => ({ resourceId, labelId })),
+    });
+  }
+};
 
 const toDetails = (durationMinutes: number | null, prerequisites: string[]) => ({
   ...(durationMinutes && { durationMinutes }),
@@ -344,17 +384,7 @@ export const resourceAdminService = {
     prisma.$transaction(async (tx) => {
       const resource = await load(tx, id);
       if (resource.workflowStatus === "published") throw refuse("This is already live");
-      if (resource.rightsStatus !== "cleared") throw refuse("Check the rights before publishing");
-      if (!resource.summary) throw refuse("Write a summary before publishing");
-      if (!resource.primaryCategoryId) throw refuse("Choose a main category before publishing");
-      if (resource.tier === "premium") {
-        const licence =
-          resource.licenceId &&
-          (await tx.licence.findUnique({ where: { id: resource.licenceId } }));
-        if (!licence || !licence.allowsCommercial) {
-          throw refuse("Premium needs a licence that allows commercial use");
-        }
-      }
+      await checkPublishable(tx, resource);
       await moveTo(tx, id, resource.workflowStatus, "published", actor.id);
       await recordAudit(tx, {
         actorUserId: actor.id,
@@ -415,5 +445,169 @@ export const resourceAdminService = {
         entityId: id,
       });
       return load(tx, id);
+    }),
+
+  /** One explicit editorial step: Draft -> Review -> Rights check -> Approved -> Published. */
+  transition: (id: string, body: WorkflowTransitionBody, actor: Actor) =>
+    prisma.$transaction(async (tx) => {
+      const resource = await load(tx, id);
+      const from = resource.workflowStatus;
+      if (from === body.toStatus) return resource;
+      const allowed: Record<WorkflowStatus, Partial<Record<WorkflowStatus, Permission>>> = {
+        draft: { in_review: "resource:edit", archived: "resource:publish" },
+        in_review: {
+          rights_check: "resource:review",
+          draft: "resource:review",
+          archived: "resource:publish",
+        },
+        rights_check: {
+          approved: "resource:review",
+          draft: "resource:review",
+          archived: "resource:publish",
+        },
+        approved: { published: "resource:publish", archived: "resource:publish" },
+        published: { archived: "resource:publish" },
+        archived: {},
+      };
+      const permission = allowed[from]?.[body.toStatus];
+      if (!permission) {
+        throw refuse(`This resource cannot move from ${from} to ${body.toStatus}`);
+      }
+      if (!hasPermission(actor.roles, permission)) {
+        throw refuse("You do not have permission to make this change", STATUS_CODES.FORBIDDEN);
+      }
+      if (body.toStatus === "published") await checkPublishable(tx, resource);
+      await moveTo(tx, id, from, body.toStatus, actor.id, body.note ?? undefined);
+      await recordAudit(tx, {
+        actorUserId: actor.id,
+        action: "resource.workflow",
+        entityType: "resource",
+        entityId: id,
+        metadata: { from, to: body.toStatus },
+      });
+      return load(tx, id);
+    }),
+
+  /** Replace the whole set of quality labels on one resource. */
+  setQualityLabels: (id: string, labelIds: string[], actor: Actor) =>
+    prisma.$transaction(async (tx) => {
+      await load(tx, id);
+      await setQualityLabelsInTx(tx, id, labelIds);
+      await recordAudit(tx, {
+        actorUserId: actor.id,
+        action: "resource.quality_labels",
+        entityType: "resource",
+        entityId: id,
+        metadata: { labelIds },
+      });
+      return load(tx, id);
+    }),
+
+  /** Edit several resources at once. Live items still need publish permission. */
+  bulkEdit: (body: BulkEditBody, actor: Actor) =>
+    prisma.$transaction(async (tx) => {
+      const { difficulty, language, format, tags, qualityLabelIds } = body.changes;
+      let updatedCount = 0;
+      for (const id of [...new Set(body.ids)]) {
+        const before = await load(tx, id);
+        if (
+          before.workflowStatus === "published" &&
+          !hasPermission(actor.roles, "resource:publish")
+        ) {
+          throw refuse("This is live. Ask an admin to change it.", STATUS_CODES.FORBIDDEN);
+        }
+        const data: Prisma.ResourceUpdateInput = {
+          ...(difficulty && { difficulty }),
+          ...(language && { language }),
+          ...(format && { format }),
+        };
+        if (Object.keys(data).length > 0) await tx.resource.update({ where: { id }, data });
+        if (tags !== undefined) await setTags(tx, id, tags);
+        if (qualityLabelIds !== undefined) await setQualityLabelsInTx(tx, id, qualityLabelIds);
+        await recordAudit(tx, {
+          actorUserId: actor.id,
+          action: "resource.bulk_edit",
+          entityType: "resource",
+          entityId: id,
+          metadata: { fields: Object.keys(body.changes) },
+        });
+        updatedCount++;
+      }
+      return { updatedCount };
+    }),
+
+  async listLinks(id: string) {
+    await prisma.resource.findUniqueOrThrow({ where: { id }, select: { id: true } });
+    return prisma.resourceLink.findMany({
+      where: { fromResourceId: id },
+      select: {
+        id: true,
+        relation: true,
+        whyText: true,
+        createdAt: true,
+        toResource: { select: { id: true, title: true, slug: true, workflowStatus: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
+  addLink: (id: string, body: ResourceLinkBody, actor: Actor) =>
+    prisma.$transaction(async (tx) => {
+      const [from, to] = await Promise.all([
+        tx.resource.findUnique({ where: { id }, select: { id: true } }),
+        tx.resource.findUnique({ where: { id: body.toResourceId }, select: { id: true } }),
+      ]);
+      if (!from) throw refuse("We could not find that resource", STATUS_CODES.NOT_FOUND);
+      if (!to) throw refuse("Choose a resource to link", STATUS_CODES.BAD_REQUEST);
+      if (from.id === to.id) throw refuse("A resource cannot link to itself");
+      try {
+        const link = await tx.resourceLink.create({
+          data: {
+            fromResourceId: id,
+            toResourceId: to.id,
+            relation: body.relation,
+            whyText: body.whyText ?? null,
+            createdBy: actor.id,
+          },
+          select: {
+            id: true,
+            relation: true,
+            whyText: true,
+            createdAt: true,
+            toResource: { select: { id: true, title: true, slug: true, workflowStatus: true } },
+          },
+        });
+        await recordAudit(tx, {
+          actorUserId: actor.id,
+          action: "resource.link_add",
+          entityType: "resource",
+          entityId: id,
+          metadata: { toResourceId: to.id, relation: body.relation },
+        });
+        return link;
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+          throw refuse("That link is already there", STATUS_CODES.CONFLICT);
+        }
+        throw error;
+      }
+    }),
+
+  removeLink: (id: string, linkId: string, actor: Actor) =>
+    prisma.$transaction(async (tx) => {
+      const link = await tx.resourceLink.findFirst({
+        where: { id: linkId, fromResourceId: id },
+        select: { id: true },
+      });
+      if (!link) throw refuse("We could not find that link", STATUS_CODES.NOT_FOUND);
+      await tx.resourceLink.delete({ where: { id: linkId } });
+      await recordAudit(tx, {
+        actorUserId: actor.id,
+        action: "resource.link_remove",
+        entityType: "resource",
+        entityId: id,
+        metadata: { linkId },
+      });
+      return null;
     }),
 };

@@ -1,19 +1,13 @@
-import { env } from "@/config/env.js";
 import { Prisma } from "@/generated/prisma/client.js";
-import { sendMail, type Mail } from "@/lib/mailer.js";
+import { sendMail } from "@/lib/mailer.js";
 import { prisma } from "@/lib/prisma.js";
 import { signWaitlistLeave, verifyWaitlistLeave } from "@/lib/tokens.js";
 import { ApiError } from "@/utils/ApiError.js";
 import { STATUS_CODES } from "@/utils/statusCodes.js";
+import { waitlistJoinMail } from "./waitlist.emails.js";
 import type { JoinWaitlistBody } from "./waitlist.validators.js";
 
 const publicPlan = { isActive: true, isPublic: true, pricePaise: { gt: 0 } } as const;
-
-const joinedMail = (to: string, planName: string, token: string): Mail => ({
-  to,
-  subject: "You are on the ATEION Wayfinders Premium waitlist",
-  text: `You joined the waitlist for ${planName}. Nothing has been charged, and joining does not commit you to anything. We will email you when Premium opens.\n\nLeave the waitlist and delete your entry: ${env.CLIENT_URL}/waitlist/leave?${new URLSearchParams({ token })}\n\nIf you did not join, use the same link to delete the entry.`,
-});
 
 const findPlan = async (code: string) => {
   const plan = await prisma.plan.findFirst({
@@ -48,7 +42,7 @@ export const waitlistService = {
         data: { email, planId: plan.id, adultDeclaredAt: new Date() },
         select: { id: true },
       });
-      await sendMail(joinedMail(email, plan.name, await signWaitlistLeave(id)));
+      await sendMail(waitlistJoinMail(email, plan.name, await signWaitlistLeave(id)));
     } catch (error) {
       const isThere =
         error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
@@ -78,7 +72,7 @@ export const waitlistService = {
       update: { userId, planId: plan.id },
       select: { id: true },
     });
-    if (!before) await sendMail(joinedMail(user.email, plan.name, await signWaitlistLeave(id)));
+    if (!before) await sendMail(waitlistJoinMail(user.email, plan.name, await signWaitlistLeave(id)));
     return this.forUser(userId);
   },
 

@@ -13,9 +13,11 @@ import { explorePath } from "../filters";
 import { useRecordView } from "../hooks/useLibrary";
 import { useResource } from "../hooks/useResources";
 import { LEVELS, durationText, formatName, languageName } from "../labels";
+import { ResourceProgress } from "@/features/learning/components/ResourceProgress";
 import { AccessButton } from "./AccessButton";
 import { CollectionMenu } from "./CollectionMenu";
 import { CoverArt } from "./CoverArt";
+import { ResourceCard } from "./ResourceCard";
 import { ResourceGrid, ResourceGridSkeleton } from "./ResourceGrid";
 import { SaveButton } from "./SaveButton";
 
@@ -80,6 +82,19 @@ export function ResourcePage({ slug }: { slug: string }) {
             </p>
           )}
 
+          {resource.qualityLabels && resource.qualityLabels.length > 0 && (
+            <ul aria-label="Quality labels" className="mt-4 flex flex-wrap gap-2">
+              {resource.qualityLabels.map((label) => (
+                <li
+                  key={label}
+                  className="rounded-full border border-art-sage bg-card px-3 py-1 text-sm font-semibold"
+                >
+                  {label}
+                </li>
+              ))}
+            </ul>
+          )}
+
           <div className="mt-8">
             <AccessButton resource={resource} />
           </div>
@@ -102,6 +117,28 @@ export function ResourcePage({ slug }: { slug: string }) {
               </ul>
             </section>
           )}
+
+          {resource.tags.length > 0 && (
+            <section aria-labelledby="topics" className="mt-12">
+              <h2 id="topics" className="text-3xl">
+                Topics
+              </h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {resource.tags.map((tag) => (
+                  <li key={tag}>
+                    <Link
+                      href={explorePath({ q: tag })}
+                      className="inline-block rounded-full border px-3 py-1 font-medium underline-offset-4 hover:underline"
+                    >
+                      {tag}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <ResourceProgress resourceId={resource.id} />
         </article>
 
         <aside aria-label="Details">
@@ -158,6 +195,25 @@ export function ResourcePage({ slug }: { slug: string }) {
           )}
         </aside>
       </div>
+
+      {resource.interdisciplinaryLinks && resource.interdisciplinaryLinks.length > 0 && (
+        <section aria-labelledby="cross-subject" className="mt-20">
+          <h2 id="cross-subject" className="mb-3 text-3xl sm:text-4xl">
+            Across subjects
+          </h2>
+          <p className="mb-8 max-w-2xl text-lg text-muted-foreground">
+            People who teach this subject also connect it to these.
+          </p>
+          <ul className="grid gap-6 md:grid-cols-2">
+            {resource.interdisciplinaryLinks.map(({ why, resource: linked }) => (
+              <li key={linked.id} className="rounded-lg border bg-card p-5">
+                <ResourceCard resource={linked} />
+                {why && <p className="mt-4 border-l-4 border-art-clay pl-3">{why}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="related" className={cn("mt-20")}>

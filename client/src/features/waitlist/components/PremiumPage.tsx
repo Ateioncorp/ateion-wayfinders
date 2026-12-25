@@ -5,6 +5,7 @@ import { useState } from "react";
 import { pageWidth } from "@/components/shared/PageHeader";
 import { StateMessage } from "@/components/shared/StateMessage";
 import { Button } from "@/components/ui/button";
+import { EntitlementNotice } from "@/features/learning/components/EntitlementNotice";
 import { cn } from "@/lib/utils";
 import { priceText, termText } from "../price";
 import { usePlans } from "../hooks";
@@ -41,6 +42,7 @@ export function PremiumPage() {
               </li>
             ))}
           </ul>
+          <EntitlementNotice />
         </div>
       </div>
 

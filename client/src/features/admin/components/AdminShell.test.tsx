@@ -32,3 +32,74 @@ it("shows an editor only the sections they can use", () => {
   expect(screen.getByRole("link", { name: "Import a CSV" })).toBeVisible();
   expect(screen.queryByRole("link", { name: "Reports" })).not.toBeInTheDocument();
 });
+
+it("shows an editor the content tools they manage, not plans or people", () => {
+  show({
+    permissions: ["resource:edit", "quality:manage", "collection:manage", "pathway:manage"],
+    mfaEnabled: true,
+  });
+  for (const name of ["Quality labels", "Collections", "Pathways", "Link health"]) {
+    expect(screen.getByRole("link", { name })).toBeVisible();
+  }
+  for (const name of ["Plans", "Entitlements", "Waitlist", "Beta", "Analytics", "Reports"]) {
+    expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+  }
+});
+
+it("shows an admin waitlist, beta and analytics but not plan management", () => {
+  show({
+    permissions: [
+      "category:manage",
+      "resource:edit",
+      "resource:review",
+      "resource:publish",
+      "report:manage",
+      "quality:manage",
+      "collection:manage",
+      "pathway:manage",
+      "waitlist:manage",
+      "beta:manage",
+      "analytics:view",
+    ],
+    mfaEnabled: true,
+  });
+  for (const name of [
+    "Categories",
+    "Quality labels",
+    "Collections",
+    "Pathways",
+    "Waitlist",
+    "Beta",
+    "Analytics",
+    "Link health",
+    "Reports",
+  ]) {
+    expect(screen.getByRole("link", { name })).toBeVisible();
+  }
+  for (const name of ["Plans", "Entitlements"]) {
+    expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+  }
+});
+
+it("shows a super admin the plans and entitlements editors too", () => {
+  show({
+    permissions: [
+      "category:manage",
+      "resource:edit",
+      "resource:review",
+      "resource:publish",
+      "report:manage",
+      "quality:manage",
+      "collection:manage",
+      "pathway:manage",
+      "waitlist:manage",
+      "beta:manage",
+      "analytics:view",
+      "user:manage",
+      "plan:manage",
+    ],
+    mfaEnabled: true,
+  });
+  expect(screen.getByRole("link", { name: "Plans" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Entitlements" })).toBeVisible();
+});

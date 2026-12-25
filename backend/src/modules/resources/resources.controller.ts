@@ -13,6 +13,10 @@ export const getFilterOptions: RequestHandler = async (_req, res) => {
   sendResponse(res, true, await resourceService.filterOptions(), "Filters");
 };
 
+export const getRandomResource: RequestHandler = async (_req, res) => {
+  sendResponse(res, true, await resourceService.random(), "Random resource");
+};
+
 export const listHandpicked: RequestHandler = async (_req, res) => {
   sendResponse(res, true, await resourceService.handpicked(), "Handpicked resources");
 };

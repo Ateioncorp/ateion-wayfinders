@@ -47,3 +47,11 @@ enum SubscriptionStatus {
 
   @@map("subscription_status")
 }
+
+enum BetaFeedbackKind {
+  idea
+  bug
+  other
+
+  @@map("beta_feedback_kind")
+}

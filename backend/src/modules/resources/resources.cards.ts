@@ -21,6 +21,11 @@ export const cardSelect = {
     select: { creator: { select: { name: true } } },
     orderBy: { position: "asc" },
   },
+  resourceQualityLabels: {
+    where: { label: { isActive: true } },
+    select: { label: { select: { name: true, slug: true } } },
+    orderBy: { label: { name: "asc" } },
+  },
 } satisfies Prisma.ResourceSelect;
 
 type CardRow = Prisma.ResourceGetPayload<{ select: typeof cardSelect }>;
@@ -32,11 +37,19 @@ export interface ResourceDetails {
 /** `details` is written only by resourceAdminService, in this shape. */
 export const readDetails = (details: unknown) => (details ?? {}) as ResourceDetails;
 
-export const toCard = ({ details, resourceCategories, resourceCreators, ...row }: CardRow) => ({
+export const toCard = ({
+  details,
+  resourceCategories,
+  resourceCreators,
+  resourceQualityLabels,
+  ...row
+}: CardRow) => ({
   ...row,
   durationMinutes: readDetails(details).durationMinutes ?? null,
   category: resourceCategories[0]?.category ?? null,
   creators: resourceCreators.map(({ creator }) => creator.name),
+  qualityLabels: resourceQualityLabels.map(({ label }) => label.name),
+  qualityLabelSlugs: resourceQualityLabels.map(({ label }) => label.slug),
 });
 
 export type ResourceCard = ReturnType<typeof toCard>;

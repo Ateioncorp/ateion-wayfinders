@@ -49,3 +49,81 @@ export const useAdminChange = <T, R>(
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });
 };
+
+export const useResourceLinks = (id: string) =>
+  useQuery({
+    queryKey: adminKeys.resourceLinks(id),
+    queryFn: () => api.fetchResourceLinks(id),
+  });
+
+export const useQualityLabels = () =>
+  useQuery({ queryKey: adminKeys.qualityLabels(), queryFn: api.fetchQualityLabels });
+
+export const useAdminCollections = () =>
+  useQuery({ queryKey: adminKeys.adminCollections(), queryFn: api.fetchAdminCollections });
+export const useAdminCollection = (id: string) =>
+  useQuery({
+    queryKey: adminKeys.adminCollection(id),
+    queryFn: () => api.fetchAdminCollection(id),
+  });
+
+export const useAdminPathways = () =>
+  useQuery({ queryKey: adminKeys.adminPathways(), queryFn: api.fetchAdminPathways });
+export const useAdminPathway = (id: string) =>
+  useQuery({
+    queryKey: adminKeys.adminPathway(id),
+    queryFn: () => api.fetchAdminPathway(id),
+  });
+
+export const useAdminPlans = () =>
+  useQuery({ queryKey: adminKeys.plans(), queryFn: api.fetchAdminPlans });
+
+export const useAdminEntitlements = (query: Query) =>
+  useQuery({
+    queryKey: adminKeys.entitlementList(query),
+    queryFn: () => api.fetchAdminEntitlements(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAdminWaitlist = (query: Query) =>
+  useQuery({
+    queryKey: adminKeys.waitlistList(query),
+    queryFn: () => api.fetchAdminWaitlist(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBetaCohorts = () =>
+  useQuery({ queryKey: adminKeys.betaCohorts(), queryFn: api.fetchBetaCohorts });
+export const useBetaMembers = (cohortId: string) =>
+  useQuery({
+    queryKey: adminKeys.betaMembers(cohortId),
+    queryFn: () => api.fetchBetaMembers(cohortId),
+  });
+export const useBetaFeedback = (query: Query) =>
+  useQuery({
+    queryKey: adminKeys.betaFeedback(query),
+    queryFn: () => api.fetchBetaFeedback(query),
+    placeholderData: keepPreviousData,
+  });
+export const useAdminBetaSurveys = () =>
+  useQuery({ queryKey: adminKeys.betaSurveys(), queryFn: api.fetchAdminBetaSurveys });
+export const useBetaSurveyResults = (id: string) =>
+  useQuery({
+    queryKey: adminKeys.betaResults(id),
+    queryFn: () => api.fetchBetaSurveyResults(id),
+  });
+
+export const useAnalytics = (days: number) =>
+  useQuery({ queryKey: adminKeys.analytics(days), queryFn: () => api.fetchAnalytics(days) });
+export const useZeroResults = (query: Query) =>
+  useQuery({
+    queryKey: adminKeys.zeroResults(query),
+    queryFn: () => api.fetchZeroResultSearches(query),
+    placeholderData: keepPreviousData,
+  });
+export const useLinkHealth = (query: Query) =>
+  useQuery({
+    queryKey: adminKeys.linkHealth(query),
+    queryFn: () => api.fetchLinkHealth(query),
+    placeholderData: keepPreviousData,
+  });

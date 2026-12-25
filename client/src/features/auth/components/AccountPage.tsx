@@ -4,6 +4,7 @@ import Link from "next/link";
 import { StateMessage } from "@/components/shared/StateMessage";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EntitlementNotice } from "@/features/learning/components/EntitlementNotice";
 import { useCurrentUser } from "@/lib/session";
 import { useLogout } from "../hooks/useSession";
 import { DataSettings } from "./DataSettings";
@@ -53,6 +54,20 @@ export function AccountPage() {
           Open the admin tools
         </Link>
       )}
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        <Link href="/library" className="font-semibold underline underline-offset-4">
+          Your library
+        </Link>
+        <Link href="/pathways" className="font-semibold underline underline-offset-4">
+          Learning pathways
+        </Link>
+        <Link href="/beta" className="font-semibold underline underline-offset-4">
+          Beta feedback and surveys
+        </Link>
+      </div>
+      <div className="mt-6">
+        <EntitlementNotice />
+      </div>
       <NameSettings name={user.displayName} />
       <TwoStepSettings
         isOn={user.mfaEnabled}

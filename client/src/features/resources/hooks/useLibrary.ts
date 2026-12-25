@@ -5,9 +5,16 @@ import {
   addToCollection,
   clearHistory,
   createCollection,
+  createGoal,
   deleteCollection,
+  deleteGoal,
   fetchCollection,
   fetchCollections,
+  fetchGoals,
+  fetchHistory,
+  fetchMyEntitlements,
+  fetchNotes,
+  fetchProgress,
   fetchRecent,
   fetchSaved,
   fetchSavedIds,
@@ -15,7 +22,9 @@ import {
   removeFromCollection,
   renameCollection,
   saveResource,
+  setResourceProgress,
   unsaveResource,
+  updateGoal,
 } from "../api";
 import { libraryKeys } from "../keys";
 
@@ -120,3 +129,67 @@ export const useRenameCollection = (id: string) =>
   useCollectionChange((title: string) => renameCollection(id, title));
 
 export const useDeleteCollection = (id: string) => useCollectionChange(() => deleteCollection(id));
+
+export const useHistory = (page: number) => {
+  const { user } = useCurrentUser();
+  return useQuery({
+    queryKey: libraryKeys.historyPage(page),
+    queryFn: () => fetchHistory(page),
+    enabled: user !== undefined,
+  });
+};
+export const useProgress = (page: number) => {
+  const { user } = useCurrentUser();
+  return useQuery({
+    queryKey: libraryKeys.progressPage(page),
+    queryFn: () => fetchProgress(page),
+    enabled: user !== undefined,
+  });
+};
+export const useNotes = (page: number) => {
+  const { user } = useCurrentUser();
+  return useQuery({
+    queryKey: libraryKeys.notesPage(page),
+    queryFn: () => fetchNotes(page),
+    enabled: user !== undefined,
+  });
+};
+export const useMyEntitlements = () => {
+  const { user } = useCurrentUser();
+  return useQuery({
+    queryKey: libraryKeys.entitlement(),
+    queryFn: fetchMyEntitlements,
+    enabled: user !== undefined,
+  });
+};
+export const useSetProgress = (resourceId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { status?: string; note?: string | null }) =>
+      setResourceProgress(resourceId, body),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: libraryKeys.progress(),
+      }),
+  });
+};
+export const useGoals = () => {
+  const { user } = useCurrentUser();
+  return useQuery({
+    queryKey: libraryKeys.goals(),
+    queryFn: fetchGoals,
+    enabled: user !== undefined,
+  });
+};
+const useGoalChange = <T, R>(mutationFn: (input: T) => Promise<R>) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: libraryKeys.goals() }),
+  });
+};
+export const useCreateGoal = () =>
+  useGoalChange((body: { title: string; targetDate?: string | null }) => createGoal(body));
+export const useUpdateGoal = (id: string) =>
+  useGoalChange((body: { status?: string }) => updateGoal(id, body));
+export const useDeleteGoal = (id: string) => useGoalChange(() => deleteGoal(id));

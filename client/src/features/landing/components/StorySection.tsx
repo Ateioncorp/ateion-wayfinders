@@ -46,9 +46,8 @@ function Reveal({
   );
 }
 
-const Kicker = ({ number, children }: { number: number; children: ReactNode }) => (
+const Kicker = ({ children }: { children: ReactNode }) => (
   <p className={styles.kicker}>
-    <span className={styles.number}>0{number}</span>
     <span className={styles.time}>
       <Clock aria-hidden className={cn("size-4", styles.tick)} />
       {children}
@@ -101,7 +100,7 @@ export function StorySection() {
           {act(
             "curious",
             <>
-              <Kicker number={1}>For curious learners</Kicker>
+              <Kicker>For curious learners</Kicker>
               <Reveal
                 as="h1"
                 text="Every learner starts with a *question.*"
@@ -128,7 +127,7 @@ export function StorySection() {
           {act(
             "question",
             <>
-              <Kicker number={2}>4:00 pm · after class</Kicker>
+              <Kicker>4:00 pm · after class</Kicker>
               <Reveal text="Something sparks your *curiosity.* Pick yours." className={heading} />
               <ul className="flex max-w-xl flex-col items-start gap-2.5">
                 {QUESTIONS.map(({ ask }, index) => (
@@ -157,7 +156,7 @@ export function StorySection() {
           {act(
             "storm",
             <>
-              <Kicker number={3}>6:00 pm · still searching</Kicker>
+              <Kicker>6:00 pm · still searching</Kicker>
               <Reveal
                 text="You search. A dozen tabs later, you're *more lost.*"
                 className={heading}
@@ -195,7 +194,7 @@ export function StorySection() {
           {act(
             "path",
             <>
-              <Kicker number={4}>7:00 pm · a better way</Kicker>
+              <Kicker>7:00 pm · a better way</Kicker>
               <Reveal text="A *clear path,* not a pile of links." className={heading} />
               <p className={body}>
                 Real educators pick what is worth your time and put it in order. For your question,
@@ -226,7 +225,7 @@ export function StorySection() {
           {act(
             "wayfinders",
             <>
-              <Kicker number={5}>This is Wayfinders</Kicker>
+              <Kicker>This is Wayfinders</Kicker>
               <Reveal text="One calm library of the *best learning* online." className={heading} />
               <p className={body}>
                 Every resource is credited to its creator, labelled by level, and checked by a
@@ -253,7 +252,7 @@ export function StorySection() {
           {act(
             "library",
             <>
-              <Kicker number={6}>9:00 pm · question answered</Kicker>
+              <Kicker>9:00 pm · question answered</Kicker>
               <Reveal text="What you learn *stays with you.*" className={heading} />
               <p className={body}>
                 Keep what helped on your own shelf, and pick up tomorrow where you stopped tonight.

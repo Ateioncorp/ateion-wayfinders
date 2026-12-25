@@ -49,6 +49,9 @@ model User {
   payments               Payment[]
   originals              Original[]
   mfaRecoveryCodes       MfaRecoveryCode[]
+  learningGoals          LearningGoal[]
+  betaFeedback           BetaFeedback[]
+  betaSurveyResponses    BetaSurveyResponse[]
 
   @@index([status])
   @@index([createdAt])

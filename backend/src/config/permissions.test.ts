@@ -5,7 +5,12 @@ import { PERMISSIONS, hasPermission, type Permission } from "./permissions.js";
 // Written out by hand on purpose: changing who can do what must also change this table.
 const expected: Record<PlatformRole, Permission[]> = {
   learner: [],
-  editor: ["resource:edit"],
+  editor: [
+    "resource:edit",
+    "quality:manage",
+    "collection:manage",
+    "pathway:manage",
+  ],
   reviewer: ["resource:review"],
   admin: [
     "category:manage",
@@ -13,6 +18,12 @@ const expected: Record<PlatformRole, Permission[]> = {
     "resource:review",
     "resource:publish",
     "report:manage",
+    "quality:manage",
+    "collection:manage",
+    "pathway:manage",
+    "waitlist:manage",
+    "beta:manage",
+    "analytics:view",
   ],
   super_admin: [
     "category:manage",
@@ -20,6 +31,12 @@ const expected: Record<PlatformRole, Permission[]> = {
     "resource:review",
     "resource:publish",
     "report:manage",
+    "quality:manage",
+    "collection:manage",
+    "pathway:manage",
+    "waitlist:manage",
+    "beta:manage",
+    "analytics:view",
     "user:manage",
     "plan:manage",
   ],
