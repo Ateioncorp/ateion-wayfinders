@@ -70,7 +70,6 @@ export const resourceService = {
       where: { slug, ...isPublic },
       select: {
         ...cardSelect,
-        externalUrl: true,
         linkCheckedAt: true,
         licence: { select: { name: true, url: true } },
         resourceTags: { select: { tag: { select: { name: true } } } },
@@ -82,7 +81,7 @@ export const resourceService = {
       },
     });
     if (!row) throw notFound();
-    const { externalUrl, linkCheckedAt, licence, resourceTags, resourceLinksAsFromResource, ...card } = row;
+    const { linkCheckedAt, licence, resourceTags, resourceLinksAsFromResource, ...card } = row;
 
     const categoryIds = row.resourceCategories.map(({ category }) => category.id);
     const related = await prisma.resource.findMany({
@@ -97,7 +96,7 @@ export const resourceService = {
     });
     return {
       ...toCard(card),
-      externalUrl: row.tier === "premium" ? null : externalUrl,
+      externalUrl: row.tier === "premium" ? null : row.externalUrl,
       lastVerifiedAt: linkCheckedAt,
       licence,
       prerequisites: readDetails(row.details).prerequisites ?? [],

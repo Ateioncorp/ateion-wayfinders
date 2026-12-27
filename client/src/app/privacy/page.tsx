@@ -42,13 +42,14 @@ export default function Page() {
       <h2>Cookies</h2>
       <p>
         Two cookies keep you logged in. Your browser also remembers that you logged in here, so the
-        page can show the right menu.
+        page can show the right menu, and where you stopped in each video, so you can carry on.
       </p>
       <h2>Who else is involved</h2>
       <p>
         [Hosting, database and email providers, and the countries they use.] If you choose to log in
         with Google, Google tells us your name, email and account number. When you open a resource,
-        you visit another website, and its own policy applies.
+        you visit another website, and its own policy applies. Video pictures and the video player
+        come from YouTube, so YouTube receives your internet address when a page shows them.
       </p>
       <h2>Your choices</h2>
       <p>

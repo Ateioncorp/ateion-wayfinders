@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client.js";
+import { youtubeVideoId } from "@/utils/resourceUrl.js";
 
-/** What every list of resources shows. The link is left out: it belongs to the resource page. */
+/** What every list needs. externalUrl is read only for the thumbnail: toCard never returns it. */
 export const cardSelect = {
   id: true,
   slug: true,
@@ -12,6 +13,8 @@ export const cardSelect = {
   sourceName: true,
   accessType: true,
   tier: true,
+  externalUrl: true,
+  thumbnailUrl: true,
   details: true,
   resourceCategories: {
     select: { isPrimary: true, category: { select: { id: true, name: true, slug: true } } },
@@ -37,7 +40,19 @@ export interface ResourceDetails {
 /** `details` is written only by resourceAdminService, in this shape. */
 export const readDetails = (details: unknown) => (details ?? {}) as ResourceDetails;
 
-export const toCard = ({
+/**
+ * YouTube's picture for a video, addressed by its ID. It is worked out per request and never
+ * stored. The address contains the video ID, so a Premium video must not have one.
+ */
+const thumbnailOf = ({ tier, externalUrl, thumbnailUrl }: CardRow): string | null => {
+  if (thumbnailUrl) return thumbnailUrl;
+  if (tier === "premium" || !URL.canParse(externalUrl)) return null;
+  const videoId = youtubeVideoId(externalUrl);
+  return videoId && `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+};
+
+const cardOf = ({
+  externalUrl: _link,
   details,
   resourceCategories,
   resourceCreators,
@@ -51,6 +66,8 @@ export const toCard = ({
   qualityLabels: resourceQualityLabels.map(({ label }) => label.name),
   qualityLabelSlugs: resourceQualityLabels.map(({ label }) => label.slug),
 });
+
+export const toCard = (row: CardRow) => ({ ...cardOf(row), thumbnailUrl: thumbnailOf(row) });
 
 export type ResourceCard = ReturnType<typeof toCard>;
 

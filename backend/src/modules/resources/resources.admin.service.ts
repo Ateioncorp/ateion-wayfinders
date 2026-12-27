@@ -49,24 +49,36 @@ const uniqueNames = (names: string[]) => [
   ...new Map(names.map((name) => [nameSlug(name), name])).entries(),
 ];
 
+/** Writes all names at once: one query per name is too slow when the database is far away. */
 const setTags = async (tx: Tx, resourceId: string, names: string[]) => {
   await tx.resourceTag.deleteMany({ where: { resourceId } });
-  for (const [slug, name] of uniqueNames(names)) {
-    const tag = await tx.tag.upsert({ where: { slug }, create: { slug, name }, update: {} });
-    await tx.resourceTag.create({ data: { resourceId, tagId: tag.id } });
-  }
+  const wanted = uniqueNames(names).map(([slug, name]) => ({ slug, name }));
+  if (wanted.length === 0) return;
+  await tx.tag.createMany({ data: wanted, skipDuplicates: true });
+  const tags = await tx.tag.findMany({
+    where: { slug: { in: wanted.map(({ slug }) => slug) } },
+    select: { id: true },
+  });
+  await tx.resourceTag.createMany({ data: tags.map(({ id }) => ({ resourceId, tagId: id })) });
 };
 
 const setCreators = async (tx: Tx, resourceId: string, names: string[]) => {
   await tx.resourceCreator.deleteMany({ where: { resourceId } });
-  for (const [position, [slug, name]] of uniqueNames(names).entries()) {
-    const creator = await tx.creator.upsert({
-      where: { slug },
-      create: { slug, name },
-      update: {},
-    });
-    await tx.resourceCreator.create({ data: { resourceId, creatorId: creator.id, position } });
-  }
+  const wanted = uniqueNames(names).map(([slug, name]) => ({ slug, name }));
+  if (wanted.length === 0) return;
+  const slugs = wanted.map(({ slug }) => slug);
+  await tx.creator.createMany({ data: wanted, skipDuplicates: true });
+  const creators = await tx.creator.findMany({
+    where: { slug: { in: slugs } },
+    select: { id: true, slug: true },
+  });
+  await tx.resourceCreator.createMany({
+    data: creators.map(({ id, slug }) => ({
+      resourceId,
+      creatorId: id,
+      position: slugs.indexOf(slug),
+    })),
+  });
 };
 
 const setCategories = async (tx: Tx, resourceId: string, primaryId: string, others: string[]) => {

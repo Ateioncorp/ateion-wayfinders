@@ -38,10 +38,10 @@ export function SearchBox({ filters }: { filters?: ExploreFilters }) {
           maxLength={120}
           defaultValue={filters?.q}
           placeholder="What are you curious about?"
-          className="h-14 w-full rounded-md border border-input bg-card pr-3 pl-12 text-lg text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-art-sage/40 focus-visible:outline-none"
+          className="h-12 w-full rounded-md border border-input bg-card pr-3 pl-12 text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-art-sage/40 focus-visible:outline-none"
         />
       </div>
-      <Button type="submit" className="h-14">
+      <Button type="submit" className="h-12">
         Search
       </Button>
     </form>

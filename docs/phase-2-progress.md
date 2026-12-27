@@ -144,3 +144,10 @@
 ## Updated Project Status
 
 `docs/progress.md` now records Phase 2 as built and points to this report. The work is on branch `Phase-2/core-platform`; all automated checks pass.
+
+## Explore and watch redesign
+- Explore: search, one Filters button (all filters and the order in its panel), then the grid. Two shelves appear once the library has 13 or more resources.
+- Watch page: opens at the resource's own address when its link is a YouTube video. Player, title, description and notes on one side; other videos on the other.
+- Player: YouTube's embedded player in privacy mode with our controls below it. Its branding is not covered or cropped, because YouTube's terms forbid that.
+- Thumbnails: the API builds YouTube's thumbnail address from the video ID per request; it is never stored. Premium videos get none, because the address contains the video ID. Items without a picture show a plain format tile.
+- Dark blue is removed from the palette. `--night` is now deep green.

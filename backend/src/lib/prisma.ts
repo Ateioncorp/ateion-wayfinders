@@ -9,4 +9,7 @@ export const prisma = new PrismaClient({
     // every expiry date would be hours off.
     onConnect: (client) => client.query("SET TIME ZONE 'UTC'"),
   }),
+  // The database is remote, so each query costs a round trip. Prisma's own limits (5 s to finish,
+  // 2 s to start) are too short for a save that touches several tables.
+  transactionOptions: { timeout: 20_000, maxWait: 10_000 },
 });

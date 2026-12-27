@@ -5,17 +5,19 @@ import type { ExploreFilters as Filters, FilterName } from "../filters";
 import { useFilterOptions } from "../hooks/useResources";
 import { ACCESS, DURATIONS, FORMATS, LEVELS, languageName } from "../labels";
 import type { CategoryOption } from "../types";
+import { cn } from "@/lib/utils";
 
 interface ExploreFiltersProps {
   filters: Filters;
   categories: CategoryOption[];
   onChange: (name: FilterName, value: string) => void;
+  className?: string;
 }
 
 const levels = Object.entries(LEVELS).filter(([value]) => value !== "all_levels");
 const access = Object.entries(ACCESS).filter(([value]) => value !== "ateion_premium");
 
-export function ExploreFilters({ filters, categories, onChange }: ExploreFiltersProps) {
+export function ExploreFilters({ filters, categories, onChange, className }: ExploreFiltersProps) {
   const { data: options } = useFilterOptions();
   const select = (
     name: FilterName,
@@ -42,7 +44,7 @@ export function ExploreFilters({ filters, categories, onChange }: ExploreFilters
   ]);
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+    <div className={cn("grid gap-4 sm:grid-cols-2", className)}>
       {select("category", "Subject", "All subjects", subjects)}
       {select(
         "format",

@@ -1,41 +1,29 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { pageWidth } from "@/components/shared/PageHeader";
 import { StateMessage } from "@/components/shared/StateMessage";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
-import { reportBrokenLink } from "../api";
 import { explorePath } from "../filters";
 import { useRecordView } from "../hooks/useLibrary";
-import { useResource } from "../hooks/useResources";
-import { LEVELS, durationText, formatName, languageName } from "../labels";
+import { useAccess, useResource } from "../hooks/useResources";
 import { ResourceProgress } from "@/features/learning/components/ResourceProgress";
+import { WatchPage } from "@/features/watch/components/WatchPage";
+import { youtubeVideoId } from "@/features/watch/youtube";
 import { AccessButton } from "./AccessButton";
 import { CollectionMenu } from "./CollectionMenu";
-import { CoverArt } from "./CoverArt";
 import { ResourceCard } from "./ResourceCard";
+import { ResourceFacts } from "./ResourceFacts";
 import { ResourceGrid, ResourceGridSkeleton } from "./ResourceGrid";
 import { SaveButton } from "./SaveButton";
-
-const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" });
-
-function Fact({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div className="flex justify-between gap-6 border-b py-3 last:border-0">
-      <dt className="text-muted-foreground">{name}</dt>
-      <dd className="text-right font-semibold">{children}</dd>
-    </div>
-  );
-}
+import { Thumbnail } from "./Thumbnail";
 
 export function ResourcePage({ slug }: { slug: string }) {
   const { data: resource, isPending, isError, refetch } = useResource(slug);
   const { user } = useCurrentUser();
-  const report = useMutation({ mutationFn: reportBrokenLink });
+  const { data: access } = useAccess(slug, resource?.tier === "premium");
   useRecordView(resource?.id);
 
   if (isPending) {
@@ -54,7 +42,10 @@ export function ResourcePage({ slug }: { slug: string }) {
       />
     );
   }
-  const { creators, prerequisites, licence, lastVerifiedAt, durationMinutes, related } = resource;
+  // A YouTube link plays here, on the watch page. Premium links only appear with access.
+  const videoId = youtubeVideoId(resource.externalUrl ?? access?.externalUrl);
+  if (videoId) return <WatchPage key={videoId} resource={resource} videoId={videoId} />;
+  const { creators, prerequisites, related } = resource;
 
   return (
     <div className={pageWidth}>
@@ -142,57 +133,10 @@ export function ResourcePage({ slug }: { slug: string }) {
         </article>
 
         <aside aria-label="Details">
-          <div className="group overflow-hidden rounded-xl">
-            <CoverArt slug={resource.slug} format={resource.format} />
+          <Thumbnail resource={resource} />
+          <div className="mt-6">
+            <ResourceFacts resource={resource} />
           </div>
-          <dl className="mt-6">
-            <Fact name="Format">{formatName(resource.format)}</Fact>
-            <Fact name="Level">{LEVELS[resource.difficulty]}</Fact>
-            {durationMinutes && <Fact name="Time">{durationText(durationMinutes)}</Fact>}
-            <Fact name="Language">{languageName(resource.language)}</Fact>
-            {resource.sourceName && <Fact name="Source">{resource.sourceName}</Fact>}
-            {licence && (
-              <Fact name="Licence">
-                {licence.url ? (
-                  <a
-                    href={licence.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-4"
-                  >
-                    {licence.name}
-                  </a>
-                ) : (
-                  licence.name
-                )}
-              </Fact>
-            )}
-            {lastVerifiedAt && (
-              <Fact name="Link last checked">{day.format(new Date(lastVerifiedAt))}</Fact>
-            )}
-          </dl>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            {report.isSuccess ? (
-              <p role="status">Thank you. We will check the link.</p>
-            ) : (
-              <button
-                type="button"
-                disabled={report.isPending}
-                onClick={() => report.mutate(slug)}
-                className="cursor-pointer py-1 underline underline-offset-4"
-              >
-                The link does not work
-              </button>
-            )}
-            <Link href={`/takedown?page=${slug}`} className="py-1 underline underline-offset-4">
-              Report a rights problem
-            </Link>
-          </div>
-          {report.isError && (
-            <p role="alert" className="mt-2 text-sm text-destructive">
-              {report.error.message}
-            </p>
-          )}
         </aside>
       </div>
 

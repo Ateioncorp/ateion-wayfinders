@@ -22,6 +22,8 @@ export interface ResourceCard {
   accessType: string;
   tier: "free" | "premium";
   durationMinutes: number | null;
+  /** The video's own picture. null when there is none, and always for a Premium video. */
+  thumbnailUrl?: string | null;
   category: CategoryRef | null;
   creators: string[];
   qualityLabels?: string[];

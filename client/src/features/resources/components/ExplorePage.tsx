@@ -6,19 +6,22 @@ import { Pager } from "@/components/shared/Pager";
 import { pageWidth } from "@/components/shared/PageHeader";
 import { StateMessage } from "@/components/shared/StateMessage";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { SelectField } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { countNarrowing, explorePath, readFilters, type ExploreFilters } from "../filters";
 import { useResources } from "../hooks/useResources";
 import type { CategoryOption } from "../types";
-import { ExploreFilters as Filters } from "./ExploreFilters";
+import { FilterMenu } from "./FilterMenu";
 import { ResourceGrid, ResourceGridSkeleton } from "./ResourceGrid";
 import { RandomButton } from "./RandomButton";
+import { Shelf } from "./Shelf";
 import { SearchBox } from "./SearchBox";
 import { TopicRequest } from "./TopicRequest";
 
 const findCategory = (categories: CategoryOption[], slug?: string) =>
   categories.flatMap((one) => [one, ...(one.children ?? [])]).find((one) => one.slug === slug);
+
+/** Below this, shelves would only repeat the grid under them. */
+const SHELVES_FROM = 13;
 
 export function ExplorePage({ categories }: { categories: CategoryOption[] }) {
   const router = useRouter();
@@ -28,79 +31,54 @@ export function ExplorePage({ categories }: { categories: CategoryOption[] }) {
   const narrowing = countNarrowing(filters);
   const category = findCategory(categories, filters.category);
   const isPlain = narrowing === 0 && !filters.q;
+  const showShelves =
+    isPlain && filters.page === 1 && !filters.sort && (data?.totalRecords ?? 0) >= SHELVES_FROM;
+  const quick = useResources({ page: 1, duration: "short" });
+  const beginner = useResources({ page: 1, difficulty: "beginner" });
 
   const go = (change: Partial<ExploreFilters>) =>
     router.push(explorePath({ ...filters, page: 1, ...change }), { scroll: "page" in change });
 
   return (
     <>
-      <div className="starry bg-night text-night-foreground">
-        <div className={cn(pageWidth, "sm:py-16")}>
-          <h1 className="max-w-4xl text-4xl leading-tight break-words sm:text-6xl">
+      <div className={cn(pageWidth, "space-y-8 py-6 sm:py-8")}>
+        <header>
+          <h1 className="text-3xl break-words sm:text-4xl">
             {filters.q ? `Results for “${filters.q}”` : (category?.name ?? "Explore the library")}
           </h1>
-          <div className="mt-7">
-            <SearchBox filters={filters} />
-          </div>
-          <RandomButton className="mt-4" />
-          {isPlain && categories.length > 0 && (
-            <nav aria-label="Subjects" className="mt-8">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {categories.map(({ id, slug, name, isLive }) => (
-                  <li key={id}>
-                    <Link
-                      href={explorePath({ category: slug })}
-                      className="inline-block py-1 text-night-muted underline decoration-night-muted/40 underline-offset-4 hover:text-night-foreground hover:decoration-premium focus-visible:outline-premium"
-                    >
-                      {name}
-                      {!isLive && " (coming soon)"}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-        </div>
-      </div>
-
-      <div className={cn(pageWidth, "grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-14")}>
-        <section aria-label="Filters">
-          {/* Open on large screens through CSS, so it needs no script to be right. */}
-          <details className="group lg:hidden">
-            <summary className="flex h-12 cursor-pointer items-center justify-between rounded-md border border-input px-4 font-semibold">
-              Filters{narrowing > 0 && ` (${narrowing})`}
-              <span aria-hidden className="transition-transform group-open:rotate-45">
-                +
-              </span>
-            </summary>
-            <div className="pt-5">
-              <Filters
-                filters={filters}
-                categories={categories}
-                onChange={(name, value) => go({ [name]: value })}
-              />
+          <div className="mt-4 flex flex-wrap items-start gap-3">
+            <div className="w-full max-w-2xl lg:w-[36rem]">
+              <SearchBox filters={filters} />
             </div>
-          </details>
-          <div className="hidden lg:block">
-            <Filters
+            <FilterMenu
               filters={filters}
               categories={categories}
               onChange={(name, value) => go({ [name]: value })}
+              onClear={() => router.push(explorePath({ q: filters.q }), { scroll: false })}
             />
+            <RandomButton />
           </div>
-          {narrowing > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-5"
-              onClick={() => router.push(explorePath({ q: filters.q }), { scroll: false })}
-            >
-              Clear filters
-            </Button>
-          )}
-        </section>
+        </header>
+
+        {showShelves && (
+          <>
+            <Shelf
+              title="Quick watches"
+              note="Under half an hour."
+              seeAll={explorePath({ duration: "short" })}
+              items={quick.data?.items}
+            />
+            <Shelf
+              title="Starting from zero"
+              note="No background needed."
+              seeAll={explorePath({ difficulty: "beginner" })}
+              items={beginner.data?.items}
+            />
+          </>
+        )}
 
         <section aria-label="Results" aria-busy={isPlaceholderData}>
+          {showShelves && <h2 className="mb-2 text-2xl sm:text-3xl">Everything in the library</h2>}
           {isPending ? (
             <ResourceGridSkeleton />
           ) : isError ? (
@@ -130,24 +108,11 @@ export function ExplorePage({ categories }: { categories: CategoryOption[] }) {
             )
           ) : (
             <div className={cn("transition-opacity", isPlaceholderData && "opacity-60")}>
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <p role="status" className="text-lg">
-                  {data.totalRecords === 1 ? "1 resource" : `${data.totalRecords} resources`}
-                </p>
-                <div className="w-44">
-                  <SelectField
-                    label="Order"
-                    value={filters.sort ?? (filters.q ? "relevance" : "newest")}
-                    onChange={(event) => go({ sort: event.target.value })}
-                  >
-                    {filters.q && <option value="relevance">Best match</option>}
-                    <option value="newest">Newest</option>
-                    <option value="title">A to Z</option>
-                  </SelectField>
-                </div>
-              </div>
+              <p role="status" className="mb-4 text-sm text-muted-foreground">
+                {data.totalRecords === 1 ? "1 resource" : `${data.totalRecords} resources`}
+              </p>
               {data.items.length > 0 ? (
-                <ResourceGrid items={data.items} />
+                <ResourceGrid items={data.items} className="xl:grid-cols-4" />
               ) : (
                 <StateMessage
                   title="There is no such page"

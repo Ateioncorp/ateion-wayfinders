@@ -23,9 +23,10 @@
   --border: #e0d2b8;
   --input: #7d8b84;
   --ring: #24433b;
-  --night: #0e1638; /* dark sections and the footer */
+  --night: #17302b; /* dark sections and the footer */
   --night-foreground: #f8f1e1;
-  --night-muted: #bcc5e3; /* secondary text on night */
+  --night-muted: #bfcdc5; /* secondary text on night */
+  --stage: #12100e; /* the video player only */
   --radius: 0.5rem;
 
   /* Illustration colours. Not for text or controls. */
@@ -43,8 +44,8 @@
   --art-fog-low: #d9d2bd;
   --art-day-top: #a9cdc4;
   --art-day-low: #f4ecd2;
-  --art-night-top: #0e1638;
-  --art-night-low: #47528c;
+  --art-night-top: #17302b;
+  --art-night-low: #7d4054;
   --art-skin: #a9683f;
   --art-skin-deep: #7f4a2a;
   --art-blush: #e2867a;
@@ -61,9 +62,9 @@
 
   /* The study's wall, per chapter of the opening story. */
   --room-dawn: #f7e3c8;
-  --room-storm: #3a4360;
+  --room-storm: #46524e;
   --room-day: #dcebdf;
-  --room-evening: #172048;
+  --room-evening: #21413a;
 
   /* The world's light, per mood: sky from top to horizon, then far and near land. */
   --world-dawn-top: #5f9bb5;
@@ -71,21 +72,21 @@
   --world-dawn-low: #ffe6b3;
   --world-dawn-far: #b98a86;
   --world-dawn-near: #2f6657;
-  --world-storm-top: #262f4a;
-  --world-storm-mid: #56627c;
+  --world-storm-top: #2b3a37;
+  --world-storm-mid: #5c6b67;
   --world-storm-low: #98a0a6;
-  --world-storm-far: #66708a;
+  --world-storm-far: #6b7975;
   --world-storm-near: #2c4148;
   --world-day-top: #58b0bd;
   --world-day-mid: #a9dccb;
   --world-day-low: #fff2c9;
   --world-day-far: #7fb0ae;
   --world-day-near: #3b7d58;
-  --world-dusk-top: #332c66;
+  --world-dusk-top: #5b2d48;
   --world-dusk-mid: #c9566f;
   --world-dusk-low: #ffb765;
   --world-dusk-far: #7d4a76;
-  --world-dusk-near: #2b2a52;
+  --world-dusk-near: #3a2333;
 }
 
 @theme inline {
@@ -114,6 +115,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-stage: var(--stage);
   --color-night: var(--night);
   --color-night-foreground: var(--night-foreground);
   --color-night-muted: var(--night-muted);
@@ -233,4 +235,49 @@
     radial-gradient(1px 1px at 120px 260px, var(--art-snow), transparent),
     radial-gradient(1.5px 1.5px at 350px 220px, var(--art-snow), transparent);
   background-size: 390px 310px;
+}
+
+/* The player's sliders: a filled line and a round handle. --fill is how much is done, in percent. */
+.player-range {
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  cursor: pointer;
+  background: linear-gradient(
+      90deg,
+      var(--premium) var(--fill, 0%),
+      rgb(255 255 255 / 0.28) var(--fill, 0%)
+    )
+    center / 100% 4px no-repeat;
+}
+.player-range:hover:enabled {
+  background-size: 100% 6px;
+}
+.player-range:disabled {
+  cursor: default;
+}
+.player-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--premium);
+}
+.player-range::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--premium);
+}
+.player-range:disabled::-webkit-slider-thumb {
+  opacity: 0;
+}
+.player-range:disabled::-moz-range-thumb {
+  opacity: 0;
+}
+.player-range:focus-visible {
+  outline: 2px solid var(--premium);
+  outline-offset: 0;
 }

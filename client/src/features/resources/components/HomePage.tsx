@@ -42,8 +42,8 @@ export function HomePage({ categories }: { categories: CategoryOption[] }) {
 
   return (
     <>
-      <div className="starry bg-night text-night-foreground">
-        <div className={cn(pageWidth, "sm:py-20")}>
+      <div className="border-b bg-secondary">
+        <div className={cn(pageWidth, "sm:py-14")}>
           <h1 className="max-w-4xl text-4xl leading-tight break-words sm:text-6xl">
             {user ? `Where to today, ${user.displayName}?` : "Where to today?"}
           </h1>

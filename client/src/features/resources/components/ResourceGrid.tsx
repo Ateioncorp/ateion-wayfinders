@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import type { ResourceCard as Card } from "../types";
 import { ResourceCard } from "./ResourceCard";
 
-const grid = "grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3";
+const grid = "grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3";
 
 export function ResourceGrid({ items, className }: { items: Card[]; className?: string }) {
   return (
