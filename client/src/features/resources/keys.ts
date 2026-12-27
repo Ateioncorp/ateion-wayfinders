@@ -7,6 +7,7 @@ export const resourceKeys = {
   handpicked: () => [...resourceKeys.all, "handpicked"] as const,
   detail: (slug: string) => [...resourceKeys.all, "detail", slug] as const,
   access: (slug: string) => [...resourceKeys.all, "access", slug] as const,
+  random: () => [...resourceKeys.all, "random"] as const,
 };
 
 export const libraryKeys = {
@@ -19,4 +20,12 @@ export const libraryKeys = {
     [...libraryKeys.recent(), page, pageSize] as const,
   collections: () => [...libraryKeys.all, "collections"] as const,
   collection: (id: string) => [...libraryKeys.collections(), id] as const,
+  progress: () => [...libraryKeys.all, "progress"] as const,
+  progressPage: (page: number) => [...libraryKeys.progress(), page] as const,
+  notes: () => [...libraryKeys.all, "notes"] as const,
+  notesPage: (page: number) => [...libraryKeys.notes(), page] as const,
+  history: () => [...libraryKeys.all, "history"] as const,
+  historyPage: (page: number) => [...libraryKeys.history(), page] as const,
+  goals: () => [...libraryKeys.all, "goals"] as const,
+  entitlement: () => [...libraryKeys.all, "entitlement"] as const,
 };

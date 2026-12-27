@@ -1,16 +1,11 @@
 import { recordAudit } from "@/lib/audit.js";
-import { sendMail, type Mail } from "@/lib/mailer.js";
+import { accountDeletedMail } from "@/lib/emailTemplates.js";
+import { sendMail } from "@/lib/mailer.js";
 import { verifyPassword } from "@/lib/password.js";
 import { prisma } from "@/lib/prisma.js";
 import { ApiError } from "@/utils/ApiError.js";
 import { STATUS_CODES } from "@/utils/statusCodes.js";
 import type { DeleteAccountBody, UpdateAccountBody } from "./account.validators.js";
-
-const deletedMail = (to: string): Mail => ({
-  to,
-  subject: "Your ATEION Wayfinders account is deleted",
-  text: "Your account, saved resources, collections and history are deleted. This is the last email we send to this address.",
-});
 
 const resourceRef = { select: { title: true, slug: true } } as const;
 
@@ -40,6 +35,11 @@ export const accountService = {
       collections,
       waitlistEntries,
       reportsMade,
+      learningGoals,
+      pathwayEnrollments,
+      betaFeedback,
+      betaSurveyResponses,
+      entitlements,
       ...profile
     } = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -79,6 +79,36 @@ export const accountService = {
           select: { email: true, createdAt: true, plan: { select: { name: true } } },
         },
         reportsMade: { select: { reportType: true, message: true, createdAt: true } },
+        learningGoals: {
+          select: {
+            title: true,
+            description: true,
+            targetDate: true,
+            status: true,
+            achievedAt: true,
+            createdAt: true,
+          },
+        },
+        pathwayEnrollments: {
+          select: {
+            startedAt: true,
+            completedAt: true,
+            pathway: { select: { title: true, slug: true } },
+          },
+        },
+        betaFeedback: { select: { kind: true, message: true, createdAt: true } },
+        betaSurveyResponses: {
+          select: { answers: true, createdAt: true, survey: { select: { title: true } } },
+        },
+        entitlements: {
+          select: {
+            source: true,
+            status: true,
+            startsAt: true,
+            endsAt: true,
+            plan: { select: { name: true } },
+          },
+        },
       },
     });
     return {
@@ -90,6 +120,11 @@ export const accountService = {
       collections,
       waitlist: waitlistEntries,
       reports: reportsMade,
+      goals: learningGoals,
+      pathways: pathwayEnrollments,
+      betaFeedback,
+      surveyAnswers: betaSurveyResponses,
+      premiumAccess: entitlements,
     };
   },
 
@@ -133,6 +168,15 @@ export const accountService = {
       await tx.userResource.deleteMany(mine);
       await tx.userInterest.deleteMany(mine);
       await tx.pathwayEnrollment.deleteMany(mine);
+      // The row below is kept, so database cascades never run: each table is cleared here.
+      await tx.learningGoal.deleteMany(mine);
+      await tx.betaFeedback.deleteMany(mine);
+      await tx.betaSurveyResponse.deleteMany(mine);
+      // Ends access, and frees the place in a beta cohort. The record stays for the audit trail.
+      await tx.entitlement.updateMany({
+        where: { userId, status: "active" },
+        data: { status: "revoked", revokedAt: new Date() },
+      });
       await tx.collection.deleteMany({
         where: { ownerUserId: userId, collectionType: "personal" },
       });
@@ -160,6 +204,6 @@ export const accountService = {
         entityId: userId,
       });
     });
-    await sendMail(deletedMail(user.email));
+    await sendMail(accountDeletedMail(user.email));
   },
 };

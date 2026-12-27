@@ -20,9 +20,9 @@ export const resourceService = {
       select: cardSelect,
     });
     const byId = new Map(rows.map((row) => [row.id, toCard(row)]));
-    if (query.q && query.page === 1) {
+    if (query.q && query.page === 1 && total === 0) {
       // Shows which topics are missing. No user is stored with it, and old rows are deleted.
-      await prisma.searchLog.create({ data: { queryText: query.q, resultCount: total } });
+      await prisma.searchLog.create({ data: { queryText: query.q.slice(0, 300), resultCount: 0 } });
     }
     const items = ids.flatMap((id) => byId.get(id) ?? []);
     return paginated(items, total, query);
@@ -74,10 +74,15 @@ export const resourceService = {
         linkCheckedAt: true,
         licence: { select: { name: true, url: true } },
         resourceTags: { select: { tag: { select: { name: true } } } },
+        resourceLinksAsFromResource: {
+          where: { relation: "interdisciplinary", toResource: isPublic },
+          select: { whyText: true, toResource: { select: cardSelect } },
+          orderBy: { createdAt: "asc" },
+        },
       },
     });
     if (!row) throw notFound();
-    const { externalUrl, linkCheckedAt, licence, resourceTags, ...card } = row;
+    const { externalUrl, linkCheckedAt, licence, resourceTags, resourceLinksAsFromResource, ...card } = row;
 
     const categoryIds = row.resourceCategories.map(({ category }) => category.id);
     const related = await prisma.resource.findMany({
@@ -99,6 +104,10 @@ export const resourceService = {
       tags: resourceTags.map(({ tag }) => tag.name),
       categories: row.resourceCategories.map(({ category }) => category),
       related: related.map(toCard),
+      interdisciplinaryLinks: resourceLinksAsFromResource.map(({ whyText, toResource }) => ({
+        why: whyText,
+        resource: toCard(toResource),
+      })),
     };
   },
 
@@ -113,5 +122,17 @@ export const resourceService = {
       throw new ApiError("This is part of Premium", STATUS_CODES.FORBIDDEN);
     }
     return { externalUrl: row.externalUrl };
+  },
+  /** One published resource at random, for the "Surprise me" button. Never includes the link. */
+  async random() {
+    const total = await prisma.resource.count({ where: isPublic });
+    if (total === 0) return null;
+    const row = await prisma.resource.findFirst({
+      where: isPublic,
+      orderBy: { id: "asc" },
+      skip: Math.floor(Math.random() * total),
+      select: cardSelect,
+    });
+    return row ? toCard(row) : null;
   },
 };

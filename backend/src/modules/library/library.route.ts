@@ -7,9 +7,14 @@ import {
   collectionItemParams,
   collectionParams,
   createCollectionBody,
+  createGoalBody,
+  goalIdParams,
+  goalListQuery,
   libraryListQuery,
   libraryResourceParams,
+  resourceProgressBody,
   updateCollectionBody,
+  updateGoalBody,
 } from "./library.validators.js";
 
 /** Everything here belongs to the signed-in person. */
@@ -59,3 +64,21 @@ libraryRoutes.delete(
   validate({ params: collectionItemParams }),
   library.removeCollectionItem,
 );
+
+libraryRoutes.put(
+  "/progress/:resourceId",
+  validate({ params: libraryResourceParams, body: resourceProgressBody }),
+  library.setProgress,
+);
+libraryRoutes.get("/progress", validate({ query: libraryListQuery }), library.listProgress);
+libraryRoutes.get("/notes", validate({ query: libraryListQuery }), library.listNotes);
+libraryRoutes.get("/history", validate({ query: libraryListQuery }), library.listHistory);
+
+libraryRoutes.get("/goals", validate({ query: goalListQuery }), library.listGoals);
+libraryRoutes.post("/goals", validate({ body: createGoalBody }), library.createGoal);
+libraryRoutes.patch(
+  "/goals/:id",
+  validate({ params: goalIdParams, body: updateGoalBody }),
+  library.updateGoal,
+);
+libraryRoutes.delete("/goals/:id", validate({ params: goalIdParams }), library.deleteGoal);

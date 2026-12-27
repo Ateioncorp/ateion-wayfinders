@@ -6,8 +6,12 @@ import { paginated, toSkipTake } from "@/utils/pagination.js";
 import { STATUS_CODES } from "@/utils/statusCodes.js";
 import type {
   CreateCollectionBody,
+  CreateGoalBody,
+  GoalListQuery,
   LibraryListQuery,
+  ResourceProgressBody,
   UpdateCollectionBody,
+  UpdateGoalBody,
 } from "./library.validators.js";
 
 export const MAX_COLLECTIONS = 100;
@@ -185,5 +189,164 @@ export const libraryService = {
   async removeItem(id: string, userId: string, resourceId: string) {
     await requireOwn(id, userId);
     await prisma.collectionItem.deleteMany({ where: { collectionId: id, resourceId } });
+  },
+
+  /** Progress, notes and history: one row per person and resource, always scoped by userId. */
+  async setProgress(userId: string, resourceId: string, body: ResourceProgressBody) {
+    await requirePublic(resourceId);
+    const now = new Date();
+    const create = {
+      userId,
+      resourceId,
+      status: body.status ?? ("not_started" as const),
+      note: body.note ?? null,
+      completedAt: body.status === "completed" ? now : null,
+    };
+    const update = {
+      ...(body.status !== undefined && {
+        status: body.status,
+        completedAt: body.status === "completed" ? now : null,
+      }),
+      ...(body.note !== undefined && { note: body.note }),
+    };
+    return prisma.userResource.upsert({
+      where: { userId_resourceId: { userId, resourceId } },
+      create,
+      update,
+      select: { resourceId: true, status: true, note: true, completedAt: true, updatedAt: true },
+    });
+  },
+
+  async progress(userId: string, query: LibraryListQuery) {
+    const where: Prisma.UserResourceWhereInput = {
+      userId,
+      status: { in: ["in_progress", "completed"] },
+      resource: isPublic,
+    };
+    const [rows, total] = await Promise.all([
+      prisma.userResource.findMany({
+        where,
+        orderBy: { updatedAt: "desc" },
+        select: {
+          status: true,
+          completedAt: true,
+          note: true,
+          updatedAt: true,
+          resource: { select: cardSelect },
+        },
+        ...toSkipTake(query),
+      }),
+      prisma.userResource.count({ where }),
+    ]);
+    const items = rows.map(({ resource, ...progress }) => ({
+      resource: toCard(resource),
+      ...progress,
+    }));
+    return paginated(items, total, query);
+  },
+
+  async notes(userId: string, query: LibraryListQuery) {
+    const where: Prisma.UserResourceWhereInput = {
+      userId,
+      note: { not: null },
+      resource: isPublic,
+    };
+    const [rows, total] = await Promise.all([
+      prisma.userResource.findMany({
+        where,
+        orderBy: { updatedAt: "desc" },
+        select: {
+          status: true,
+          note: true,
+          updatedAt: true,
+          resource: { select: cardSelect },
+        },
+        ...toSkipTake(query),
+      }),
+      prisma.userResource.count({ where }),
+    ]);
+    const items = rows.map(({ resource, ...note }) => ({ resource: toCard(resource), ...note }));
+    return paginated(items, total, query);
+  },
+
+  history: (userId: string, query: LibraryListQuery) =>
+    listRows({ userId, lastViewedAt: { not: null }, resource: isPublic }, { lastViewedAt: "desc" }, query),
+
+  // ---- Learning goals: only the owner can read or change them.
+  goals: (userId: string, query: GoalListQuery) =>
+    prisma.learningGoal.findMany({
+      where: { userId, ...(query.status && { status: query.status }) },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        targetDate: true,
+        status: true,
+        achievedAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+    }),
+
+  createGoal: (userId: string, body: CreateGoalBody) =>
+    prisma.learningGoal.create({
+      data: {
+        userId,
+        title: body.title,
+        description: body.description ?? null,
+        targetDate: body.targetDate ?? null,
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        targetDate: true,
+        status: true,
+        achievedAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
+
+  async updateGoal(userId: string, id: string, body: UpdateGoalBody) {
+    const existing = await prisma.learningGoal.findFirst({
+      where: { id, userId },
+      select: { id: true, achievedAt: true },
+    });
+    if (!existing) throw notFound("goal");
+    const { title, description, targetDate, status } = body;
+    return prisma.learningGoal.update({
+      where: { id: existing.id },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(description !== undefined && { description }),
+        ...(targetDate !== undefined && { targetDate }),
+        ...(status !== undefined && {
+          status,
+          achievedAt: status === "achieved" ? (existing.achievedAt ?? new Date()) : null,
+        }),
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        targetDate: true,
+        status: true,
+        achievedAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  },
+
+  async deleteGoal(userId: string, id: string) {
+    const existing = await prisma.learningGoal.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!existing) throw notFound("goal");
+    await prisma.learningGoal.delete({ where: { id: existing.id } });
+    return null;
   },
 };

@@ -110,6 +110,7 @@ model Resource {
   userResources               UserResource[]
   collectionItems             CollectionItem[]
   pathwayItems                PathwayItem[]
+  resourceQualityLabels       ResourceQualityLabel[]
 
   @@unique([externalUrl], map: "uq_resources_external_url")
   @@index([workflowStatus, publishedAt])

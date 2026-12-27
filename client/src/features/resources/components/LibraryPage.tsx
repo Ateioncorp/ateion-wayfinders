@@ -13,11 +13,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import type { Paginated } from "@/types/api";
+import { GoalsPanel } from "@/features/learning/components/GoalsPanel";
+import { EntitlementNotice } from "@/features/learning/components/EntitlementNotice";
+import { NotesPanel, ProgressPanel } from "@/features/learning/components/ProgressPanels";
 import {
   useClearHistory,
   useCollections,
   useCreateCollection,
-  useRecent,
+  useHistory,
   useSaved,
 } from "../hooks/useLibrary";
 import type { ResourceCard } from "../types";
@@ -26,7 +29,10 @@ import { ResourceGrid, ResourceGridSkeleton } from "./ResourceGrid";
 const TABS = [
   { id: "saved", label: "Saved" },
   { id: "collections", label: "Collections" },
-  { id: "recent", label: "Recently viewed" },
+  { id: "progress", label: "Progress" },
+  { id: "notes", label: "Notes" },
+  { id: "history", label: "History" },
+  { id: "goals", label: "Goals" },
 ] as const;
 
 const explore = (
@@ -73,8 +79,8 @@ function Saved({ page, onPage }: TabProps) {
   return <ResourcePages query={useSaved(page)} empty="Nothing saved yet" onPage={onPage} />;
 }
 
-function Recent({ page, onPage }: TabProps) {
-  const query = useRecent(page);
+function History({ page, onPage }: TabProps) {
+  const query = useHistory(page);
   const clear = useClearHistory();
   return (
     <>
@@ -172,6 +178,7 @@ export function LibraryPage() {
       {() => (
         <div className={pageWidth}>
           <PageHeader title="Your library" />
+          <EntitlementNotice />
           <nav aria-label="Library" className="mt-8 mb-10 border-b">
             <ul className="-mb-px flex gap-6 overflow-x-auto">
               {TABS.map(({ id, label }) => (
@@ -192,7 +199,10 @@ export function LibraryPage() {
           </nav>
           {tab === "saved" && <Saved page={page} onPage={onPage} />}
           {tab === "collections" && <Collections />}
-          {tab === "recent" && <Recent page={page} onPage={onPage} />}
+          {tab === "progress" && <ProgressPanel page={page} onPage={onPage} />}
+          {tab === "notes" && <NotesPanel page={page} onPage={onPage} />}
+          {tab === "history" && <History page={page} onPage={onPage} />}
+          {tab === "goals" && <GoalsPanel />}
         </div>
       )}
     </SignInGate>

@@ -5,7 +5,11 @@ import type {
   Collection,
   CollectionDetail,
   CollectionSummary,
+  EntitlementSummary,
   FilterOptions,
+  LearningGoal,
+  NoteItem,
+  ProgressItem,
   ResourceCard,
   ResourceDetail,
 } from "./types";
@@ -18,6 +22,7 @@ export const fetchResource = (slug: string) =>
   apiClient.get<ResourceDetail>(`/resources/by-slug/${encodeURIComponent(slug)}`);
 export const fetchAccess = (slug: string) =>
   apiClient.get<{ externalUrl: string }>(`/resources/by-slug/${encodeURIComponent(slug)}/access`);
+export const fetchRandomResource = () => apiClient.get<ResourceCard | null>("/resources/random");
 
 export const reportBrokenLink = (slug: string) =>
   apiClient.post<null>("/reports", { type: "broken_link", slug });
@@ -47,3 +52,29 @@ export const addToCollection = (id: string, resourceId: string) =>
   apiClient.post<null>(`/library/collections/${id}/items`, { resourceId });
 export const removeFromCollection = (id: string, resourceId: string) =>
   apiClient.delete<null>(`/library/collections/${id}/items/${resourceId}`);
+
+export const setResourceProgress = (
+  resourceId: string,
+  body: { status?: string; note?: string | null },
+) => apiClient.put<ProgressItem>(`/library/progress/${resourceId}`, body);
+export const fetchProgress = (page: number) =>
+  apiClient.get<Paginated<ProgressItem>>("/library/progress", {
+    query: { page, pageSize: 24 },
+  });
+export const fetchNotes = (page: number) =>
+  apiClient.get<Paginated<NoteItem>>("/library/notes", { query: { page, pageSize: 24 } });
+export const fetchHistory = (page: number) =>
+  apiClient.get<Paginated<ResourceCard>>("/library/history", { query: { page, pageSize: 24 } });
+export const fetchGoals = () => apiClient.get<LearningGoal[]>("/library/goals");
+export const createGoal = (body: {
+  title: string;
+  description?: string | null;
+  targetDate?: string | null;
+}) => apiClient.post<LearningGoal>("/library/goals", body);
+export const updateGoal = (
+  id: string,
+  body: { title?: string; description?: string | null; targetDate?: string | null; status?: string },
+) => apiClient.patch<LearningGoal>(`/library/goals/${id}`, body);
+export const deleteGoal = (id: string) => apiClient.delete<null>(`/library/goals/${id}`);
+export const fetchMyEntitlements = () =>
+  apiClient.get<EntitlementSummary>("/entitlements/me");

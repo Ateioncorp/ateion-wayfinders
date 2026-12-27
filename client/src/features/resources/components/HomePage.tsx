@@ -13,6 +13,7 @@ import { useHandpicked, useResources } from "../hooks/useResources";
 import { NEWEST } from "../queries";
 import type { CategoryOption, ResourceCard } from "../types";
 import { ResourceGrid, ResourceGridSkeleton } from "./ResourceGrid";
+import { RandomButton } from "./RandomButton";
 import { SearchBox } from "./SearchBox";
 
 function Row({ title, items, more }: { title: string; items: ResourceCard[]; more?: ReactNode }) {
@@ -49,13 +50,14 @@ export function HomePage({ categories }: { categories: CategoryOption[] }) {
           <div className="mt-8">
             <SearchBox />
           </div>
+          <RandomButton className="mt-4" />
         </div>
       </div>
       <div className={cn(pageWidth, "space-y-20")}>
         <Row
           title="Continue exploring"
           items={recent?.items ?? []}
-          more={link("/library?tab=recent", "Your history")}
+          more={link("/library?tab=history", "Your history")}
         />
         <Row title="Handpicked" items={handpicked.slice(0, 6)} />
         {newest.isPending ? (

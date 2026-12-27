@@ -17,6 +17,20 @@ const SECTIONS = [
   },
   { href: "/admin/import", label: "Import a CSV", anyOf: ["resource:edit"] },
   { href: "/admin/categories", label: "Categories", anyOf: ["category:manage"] },
+  { href: "/admin/quality-labels", label: "Quality labels", anyOf: ["quality:manage"] },
+  { href: "/admin/collections", label: "Collections", anyOf: ["collection:manage"] },
+  { href: "/admin/pathways", label: "Pathways", anyOf: ["pathway:manage"] },
+  { href: "/admin/plans", label: "Plans", anyOf: ["plan:manage"] },
+  { href: "/admin/entitlements", label: "Entitlements", anyOf: ["plan:manage"] },
+  { href: "/admin/users", label: "Users and roles", anyOf: ["user:manage"] },
+  { href: "/admin/waitlist", label: "Waitlist", anyOf: ["waitlist:manage"] },
+  { href: "/admin/beta", label: "Beta", anyOf: ["beta:manage"] },
+  { href: "/admin/analytics", label: "Analytics", anyOf: ["analytics:view"] },
+  {
+    href: "/admin/link-health",
+    label: "Link health",
+    anyOf: ["resource:edit", "resource:review", "resource:publish"],
+  },
   { href: "/admin/reports", label: "Reports", anyOf: ["report:manage"] },
 ];
 

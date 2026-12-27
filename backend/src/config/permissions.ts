@@ -12,6 +12,12 @@ export const PERMISSIONS = [
   "resource:review",
   "resource:publish",
   "report:manage",
+  "quality:manage",
+  "collection:manage",
+  "pathway:manage",
+  "waitlist:manage",
+  "beta:manage",
+  "analytics:view",
   "user:manage",
   "plan:manage",
 ] as const;
@@ -20,7 +26,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<PlatformRole, readonly Permission[]> = {
   learner: [],
-  editor: ["resource:edit"],
+  editor: ["resource:edit", "quality:manage", "collection:manage", "pathway:manage"],
   reviewer: ["resource:review"],
   admin: [
     "category:manage",
@@ -28,6 +34,12 @@ const ROLE_PERMISSIONS: Record<PlatformRole, readonly Permission[]> = {
     "resource:review",
     "resource:publish",
     "report:manage",
+    "quality:manage",
+    "collection:manage",
+    "pathway:manage",
+    "waitlist:manage",
+    "beta:manage",
+    "analytics:view",
   ],
   super_admin: PERMISSIONS,
 };

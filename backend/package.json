@@ -23,7 +23,10 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "user:grant-role": "tsx scripts/grant-role.ts",
-    "jobs:cleanup": "tsx scripts/cleanup.ts"
+    "jobs:cleanup": "tsx scripts/cleanup.ts",
+    "jobs:entitlement-expiry": "tsx scripts/entitlement-expiry.ts",
+    "jobs:link-health": "tsx scripts/link-health.ts",
+    "admin:grant": "tsx scripts/grant-role.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

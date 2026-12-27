@@ -107,3 +107,53 @@ export type CreateResourceBody = z.infer<typeof createResourceBody>;
 export type UpdateResourceBody = z.infer<typeof updateResourceBody>;
 export type RightsBody = z.infer<typeof rightsBody>;
 export type ImportBody = z.infer<typeof importBody>;
+
+export const workflowTransitionBody = z.object({
+  toStatus: z.enum(WorkflowStatus),
+  note: optionalText(1000).optional(),
+});
+
+export const setQualityLabelsBody = z.object({
+  labelIds: z.array(z.uuid()).max(20),
+});
+
+export const bulkEditBody = z
+  .object({
+    ids: z.array(z.uuid()).min(1, "Choose at least one resource").max(100),
+    changes: z
+      .object({
+        difficulty: z.enum(DifficultyLevel).optional(),
+        language: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .regex(/^[a-z]{2,3}$/, "Use a short code such as en or hi")
+          .optional(),
+        format: z.enum(ResourceFormat).optional(),
+        tags: names(80).optional(),
+        qualityLabelIds: z.array(z.uuid()).max(20).optional(),
+      })
+      .refine((value) => Object.values(value).some((one) => one !== undefined), {
+        message: "Choose at least one change",
+      }),
+  })
+  .strict();
+
+export const resourceLinkBody = z
+  .object({
+    toResourceId: z.uuid(),
+    relation: z.enum(["related", "interdisciplinary"]).default("related"),
+    whyText: optionalText(300).optional(),
+  })
+  .refine((value) => value.relation !== "interdisciplinary" || (value.whyText?.length ?? 0) >= 3, {
+    message: "Say why this link crosses subjects",
+    path: ["whyText"],
+  });
+
+export const resourceLinkParams = z.object({ id: z.uuid(), linkId: z.uuid() });
+
+export type WorkflowTransitionBody = z.infer<typeof workflowTransitionBody>;
+export type SetQualityLabelsBody = z.infer<typeof setQualityLabelsBody>;
+export type BulkEditBody = z.infer<typeof bulkEditBody>;
+export type ResourceLinkBody = z.infer<typeof resourceLinkBody>;
+export type ResourceLinkParams = z.infer<typeof resourceLinkParams>;

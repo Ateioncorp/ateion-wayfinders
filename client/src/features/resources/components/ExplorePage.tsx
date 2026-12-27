@@ -13,6 +13,7 @@ import { useResources } from "../hooks/useResources";
 import type { CategoryOption } from "../types";
 import { ExploreFilters as Filters } from "./ExploreFilters";
 import { ResourceGrid, ResourceGridSkeleton } from "./ResourceGrid";
+import { RandomButton } from "./RandomButton";
 import { SearchBox } from "./SearchBox";
 import { TopicRequest } from "./TopicRequest";
 
@@ -41,6 +42,7 @@ export function ExplorePage({ categories }: { categories: CategoryOption[] }) {
           <div className="mt-7">
             <SearchBox filters={filters} />
           </div>
+          <RandomButton className="mt-4" />
           {isPlain && categories.length > 0 && (
             <nav aria-label="Subjects" className="mt-8">
               <ul className="flex flex-wrap gap-x-5 gap-y-2">

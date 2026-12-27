@@ -36,6 +36,7 @@ model BetaCohort {
 
   plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   entitlements Entitlement[]
+  betaFeedback BetaFeedback[]
 
   @@map("beta_cohorts")
 }
@@ -164,4 +165,53 @@ model PaymentWebhookEvent {
 
   @@unique([gateway, eventId], map: "uq_webhook_gateway_event")
   @@map("payment_webhook_events")
+}
+
+/// Beta members only. Kept after their cohort ends so the team can read it.
+model BetaFeedback {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  cohortId  String?         @map("cohort_id") @db.Uuid
+  kind      BetaFeedbackKind
+  message   String
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  cohort BetaCohort? @relation(fields: [cohortId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([cohortId, createdAt])
+  @@index([userId])
+  @@map("beta_feedback")
+}
+
+/// Short beta surveys. Questions are an array of { label, options[] }.
+model BetaSurvey {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String   @db.VarChar(200)
+  description String?
+  /// [{ label: string, options: string[] }]
+  questions   Json
+  isActive    Boolean  @default(true) @map("is_active")
+  closesAt    DateTime? @map("closes_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  responses BetaSurveyResponse[]
+
+  @@map("beta_surveys")
+}
+
+model BetaSurveyResponse {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  surveyId  String   @map("survey_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// one chosen option per question, in order
+  answers   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  survey BetaSurvey @relation(fields: [surveyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([surveyId, userId], map: "beta_survey_responses_survey_id_user_id_idx")
+  @@index([userId])
+  @@map("beta_survey_responses")
 }
