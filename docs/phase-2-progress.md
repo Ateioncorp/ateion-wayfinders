@@ -1,6 +1,6 @@
 # Phase 2 — Content and Access: Progress Report
 
-**Status:** 100% of Phase 2 scope implemented and verified (backend + client), uncommitted on `main`.
+**Status:** 100% of Phase 2 scope implemented and verified (backend + client), on branch `Phase-2/core-platform`.
 **Not started:** Phase 3 (institutions), Phase 4 (payments), Phase 5 (hardening/launch).
 
 ## Phase 2 Completion Summary
@@ -38,6 +38,7 @@
 - `backend/src/modules/library/`: progress, notes, history and goals services, validators, routes and tests.
 - `backend/src/modules/plans/`: admin plans list/create/update (update cannot change `code`).
 - `backend/src/modules/entitlements/`: `/entitlements/me` (premium flag + active entitlements), admin list/grant/revoke, expiry service and `jobs:entitlement-expiry` script.
+- `backend/src/modules/users/` and `/admin/users`: super admin only (`user:manage`). Search users, give or remove staff roles, suspend or reactivate accounts, reset two-step verification. Nobody can change their own roles or status. Each change is audited; suspending signs the person out. Roles can still be given by `npm run admin:grant` for the first super admin.
 - `backend/src/modules/waitlist/`: admin list/search/filter, invite with branded email, delete; invitation marks `invitedAt`.
 - `backend/src/modules/beta/`: public status/feedback/surveys/responses; admin cohorts, members, feedback list, surveys CRUD and aggregate survey results.
 - `backend/src/modules/links/`: link-health checker job/script and admin `/admin/link-health` paged list with status filter.
@@ -104,6 +105,8 @@
 - Beta and entitlement expiry are time-bounded; survey results and analytics are aggregate only; analytics never exposes individual searches or users.
 - Passwords, access codes and tokens stay hashed and are not logged; browser tokens remain in httpOnly cookies.
 - No real student data, secrets or env values are in code, tests or docs.
+- Account deletion also clears learning goals, beta feedback and survey answers, and revokes active entitlements. The data export includes them. Both are covered by `account.service.test.ts`.
+- The link checker and the resource link validator refuse private, loopback and cloud-metadata addresses (`utils/publicHost.ts`); names are also checked after DNS lookup. Links are checked five at a time.
 - No Phase 3 institution isolation or Phase 4 payments were introduced.
 
 ## Testing Results
@@ -111,7 +114,7 @@
 **Backend** (`backend/`)
 - `npm run type-check` — passed
 - `npm run lint` — passed
-- `npm run test` — 37 test files passed, 2 skipped; 268 tests passed, 30 skipped (298 total)
+- `npm run test` — 39 test files passed, 2 skipped; 316 tests passed, 30 skipped (346 total)
 - `npm run build` — passed (`prisma generate` + `tsc` build)
 
 **Client** (`client/`)
@@ -140,4 +143,4 @@
 
 ## Updated Project Status
 
-`docs/progress.md` now records Phase 2 as built and points to this report. The working tree is uncommitted and unpushed on `main`; all automated checks pass.
+`docs/progress.md` now records Phase 2 as built and points to this report. The work is on branch `Phase-2/core-platform`; all automated checks pass.
