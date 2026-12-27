@@ -10,6 +10,7 @@ import type {
   AdminPathwayRow,
   AdminResource,
   AdminResourceRow,
+  AdminUser,
   AnalyticsOverview,
   BetaAdminFeedback,
   BetaAdminMember,
@@ -28,6 +29,7 @@ import type {
   Report,
   ResourceBody,
   ResourceLink,
+  StaffRole,
   WaitlistAdminRow,
   ZeroResultSearch,
 } from "./types";
@@ -178,6 +180,16 @@ export const grantAdminEntitlement = (body: {
 }) => apiClient.post<AdminEntitlement>("/admin/entitlements", body);
 export const revokeAdminEntitlement = (id: string) =>
   apiClient.post<AdminEntitlement>(`/admin/entitlements/${id}/revoke`);
+
+export const fetchAdminUsers = (query: Query) =>
+  apiClient.get<Paginated<AdminUser>>("/admin/users", { query });
+export const grantUserRole = (id: string, role: StaffRole) =>
+  apiClient.post<null>(`/admin/users/${id}/roles`, { role });
+export const revokeUserRole = (id: string, role: StaffRole) =>
+  apiClient.delete<null>(`/admin/users/${id}/roles/${role}`);
+export const suspendUser = (id: string) => apiClient.post<null>(`/admin/users/${id}/suspend`);
+export const reactivateUser = (id: string) => apiClient.post<null>(`/admin/users/${id}/reactivate`);
+export const resetUserMfa = (id: string) => apiClient.post<null>(`/admin/users/${id}/mfa/reset`);
 
 export const fetchAdminWaitlist = (query: Query) =>
   apiClient.get<Paginated<WaitlistAdminRow>>("/admin/waitlist", { query });

@@ -103,3 +103,13 @@ it("shows a super admin the plans and entitlements editors too", () => {
   expect(screen.getByRole("link", { name: "Plans" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Entitlements" })).toBeVisible();
 });
+
+it("shows Users and roles only to someone who can manage users", () => {
+  show({ permissions: ["resource:edit"], mfaEnabled: true });
+  expect(screen.queryByRole("link", { name: "Users and roles" })).not.toBeInTheDocument();
+});
+
+it("shows Users and roles to a super admin", () => {
+  show({ permissions: ["user:manage", "plan:manage"], mfaEnabled: true });
+  expect(screen.getByRole("link", { name: "Users and roles" })).toBeVisible();
+});

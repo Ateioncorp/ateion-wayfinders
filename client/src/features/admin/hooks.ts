@@ -85,6 +85,13 @@ export const useAdminEntitlements = (query: Query) =>
     placeholderData: keepPreviousData,
   });
 
+export const useAdminUsers = (query: Query) =>
+  useQuery({
+    queryKey: adminKeys.userList(query),
+    queryFn: () => api.fetchAdminUsers(query),
+    placeholderData: keepPreviousData,
+  });
+
 export const useAdminWaitlist = (query: Query) =>
   useQuery({
     queryKey: adminKeys.waitlistList(query),

@@ -196,6 +196,19 @@ export interface AdminEntitlement {
   plan: { id: string; code: string; name: string };
 }
 
+export type StaffRole = "editor" | "reviewer" | "admin" | "super_admin";
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string;
+  status: "active" | "suspended";
+  mfaEnabled: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  roles: string[];
+}
+
 export interface WaitlistAdminRow {
   id: string;
   email: string;

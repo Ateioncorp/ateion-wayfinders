@@ -22,6 +22,7 @@ const SECTIONS = [
   { href: "/admin/pathways", label: "Pathways", anyOf: ["pathway:manage"] },
   { href: "/admin/plans", label: "Plans", anyOf: ["plan:manage"] },
   { href: "/admin/entitlements", label: "Entitlements", anyOf: ["plan:manage"] },
+  { href: "/admin/users", label: "Users and roles", anyOf: ["user:manage"] },
   { href: "/admin/waitlist", label: "Waitlist", anyOf: ["waitlist:manage"] },
   { href: "/admin/beta", label: "Beta", anyOf: ["beta:manage"] },
   { href: "/admin/analytics", label: "Analytics", anyOf: ["analytics:view"] },
