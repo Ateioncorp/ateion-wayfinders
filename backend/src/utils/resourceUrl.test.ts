@@ -11,6 +11,16 @@ describe("webUrl", () => {
     "refuses %s",
     (link) => expect(webUrl.safeParse(link).success).toBe(false),
   );
+  it.each([
+    "http://localhost:3000/x",
+    "http://127.0.0.1/",
+    "http://169.254.169.254/latest/meta-data",
+    "http://[::1]/",
+    "http://10.0.0.8/admin",
+    "http://intranet/",
+  ])("refuses the internal address %s", (link) =>
+    expect(webUrl.safeParse(link).success).toBe(false),
+  );
 });
 
 it.each([

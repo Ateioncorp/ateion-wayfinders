@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isInternalHostName } from "./publicHost.js";
 
 const TRACKING = /^(utm_|fbclid$|gclid$|mc_)/;
 
@@ -8,6 +9,10 @@ export const webUrl = z
   .trim()
   .max(2000)
   .pipe(z.url({ protocol: /^https?$/, error: "Enter a full link that starts with https://" }))
+  .refine(
+    (value) => !URL.canParse(value) || !isInternalHostName(new URL(value).hostname),
+    "Enter a link to a public website",
+  )
   .transform((value) => {
     const url = new URL(value);
     for (const name of [...url.searchParams.keys()]) {
