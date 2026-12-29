@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import styles from "../StudyScene.module.css";
+import { WallClock } from "./WallClock";
 
 const ink = { stroke: "var(--art-ink)", strokeWidth: 1.6, strokeLinejoin: "round" } as const;
 const delay = (index: number, step: number) =>
@@ -22,7 +23,7 @@ const BULBS = Array.from({ length: 15 }, (_, index) => {
 });
 
 /** The wall: lights, shelf, clock and poster. Moves least with the pointer. */
-export function Wall({ saved }: { saved: number }) {
+export function Wall({ saved, time }: { saved: number; time?: number }) {
   return (
     <g className={styles.wall}>
       <path
@@ -61,12 +62,14 @@ export function Wall({ saved }: { saved: number }) {
             />
           </g>
         ))}
-        {([
-          [44, 150, 24, 72, "--art-pine"],
-          [70, 160, 20, 62, "--art-clay"],
-          [92, 146, 26, 76, "--art-night-low"],
-          [120, 166, 18, 56, "--premium"],
-        ] as const).map(([x, y, w, h, colour]) => (
+        {(
+          [
+            [44, 150, 24, 72, "--art-pine"],
+            [70, 160, 20, 62, "--art-clay"],
+            [92, 146, 26, 76, "--art-night-low"],
+            [120, 166, 18, 56, "--premium"],
+          ] as const
+        ).map(([x, y, w, h, colour]) => (
           <g key={x}>
             <rect x={x} y={y} width={w} height={h} rx="2" fill={`var(${colour})`} />
             <path
@@ -119,9 +122,32 @@ export function Wall({ saved }: { saved: number }) {
           <path d="M218 196 C 206 170 214 160 222 158 C 228 172 226 186 218 196 Z" />
           <path d="M218 196 C 230 172 244 172 248 176 C 242 190 230 196 218 196 Z" />
         </g>
-        {/* Kept books fly in from the screen */}
+        {/* Always on the lower shelf: a globe, and a pencil pot on two flat books */}
+        <g>
+          <path d="M64 330 V 338 M52 341 H 76" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="64" cy="310" r="19" fill="var(--world-day-top)" />
+          <path
+            d="M50 303 q 8 -9 15 -3 q 1 8 -7 9 q -6 1 -8 -6 Z M66 314 q 9 -5 14 0 q -2 9 -9 11 q -6 -4 -5 -11 Z"
+            fill="var(--art-leaf)"
+            strokeWidth="1"
+          />
+          <path
+            d="M56 288 A 23 23 0 0 1 74 331"
+            fill="none"
+            stroke="var(--art-gold)"
+            strokeWidth="3"
+          />
+          <rect x="90" y="332" width="40" height="12" rx="2" fill="var(--art-clay-deep)" />
+          <rect x="93" y="321" width="34" height="11" rx="2" fill="var(--art-sage)" />
+          <path d="M104 302 L 100 284 M110 302 V 280 M116 302 L 121 286" strokeWidth="5" />
+          <path d="M104 302 L 100 284" stroke="var(--premium)" strokeWidth="3" />
+          <path d="M110 302 V 280" stroke="var(--art-clay)" strokeWidth="3" />
+          <path d="M116 302 L 121 286" stroke="var(--world-day-top)" strokeWidth="3" />
+          <path d="M100 299 H 120 L 118 321 H 102 Z" fill="var(--art-night-low)" />
+        </g>
+        {/* Kept books fly in from the screen and line up beside them */}
         {Array.from({ length: SHELF_SLOTS }, (_, index) => {
-          const x = 44 + index * 23;
+          const x = 135 + index * 13;
           const h = 54 + ((index * 17) % 26);
           return (
             <g
@@ -129,9 +155,9 @@ export function Wall({ saved }: { saved: number }) {
               className={cn(styles.kept, index < saved && styles.on)}
               style={delay(index, 110)}
             >
-              <rect x={x} y={344 - h} width="20" height={h} rx="2" fill={`var(${BOOKS[index]})`} />
+              <rect x={x} y={344 - h} width="12" height={h} rx="2" fill={`var(${BOOKS[index]})`} />
               <path
-                d={`M${x + 4} ${354 - h} H ${x + 16} M${x + 4} ${334} H ${x + 16}`}
+                d={`M${x + 3} ${354 - h} H ${x + 9} M${x + 3} 334 H ${x + 9}`}
                 stroke="var(--art-snow)"
                 strokeWidth="2"
               />
@@ -140,27 +166,7 @@ export function Wall({ saved }: { saved: number }) {
         })}
       </g>
 
-      {/* Clock: the evening goes by; in the storm it runs away */}
-      <g transform="translate(300 160)" {...ink}>
-        <circle r="38" fill="var(--card)" stroke="var(--art-pine)" strokeWidth="6" />
-        {Array.from({ length: 12 }, (_, index) => (
-          <path
-            key={index}
-            d={index % 3 ? "M0 -30 V -27" : "M0 -31 V -24"}
-            transform={`rotate(${index * 30})`}
-            strokeWidth={index % 3 ? 1.5 : 3}
-          />
-        ))}
-        <path d="M0 0 V -18" strokeWidth="4.5" strokeLinecap="round" className={styles.hourHand} />
-        <path d="M0 0 V -27" strokeWidth="3" strokeLinecap="round" className={styles.minuteHand} />
-        <path
-          d="M0 4 V -29"
-          stroke="var(--art-clay)"
-          strokeWidth="1.5"
-          className={styles.secondHand}
-        />
-        <circle r="4" fill="var(--art-clay)" />
-      </g>
+      <WallClock time={time} />
 
       {/* Poster */}
       <g transform="translate(468 70) rotate(-3)">
@@ -239,7 +245,11 @@ export function Desk({ id }: { id: string }) {
       {/* The desk ends on the left, with a leg, so it stands in the room */}
       <rect x="48" y="602" width="34" height="130" fill="var(--art-wood-deep)" {...ink} />
       <rect x="82" y="602" width="14" height="130" fill="var(--art-ink)" opacity="0.25" />
-      <path d="M30 588 Q 30 574 44 574 H 1010 V 602 H 44 Q 30 602 30 588 Z" fill="var(--art-wood)" {...ink} />
+      <path
+        d="M30 588 Q 30 574 44 574 H 1010 V 602 H 44 Q 30 602 30 588 Z"
+        fill="var(--art-wood)"
+        {...ink}
+      />
       <path d="M44 579 H 1000" stroke="var(--art-snow)" strokeWidth="2" opacity="0.35" />
       <rect x="96" y="602" width="914" height="130" fill="var(--art-wood-deep)" {...ink} />
       {[90, 640].map((x) => (

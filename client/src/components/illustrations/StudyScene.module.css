@@ -219,43 +219,16 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.hourHand,
-.minuteHand {
-  transform-origin: 300px 160px;
+/* The hands are drawn around 0,0 of the clock's own group, so that is where they turn. */
+.clockHand,
+.secondHand {
+  transform-origin: 0 0;
+}
+.clockHand {
   transition: rotate 1600ms var(--ease);
 }
-.hourHand {
-  rotate: 120deg;
-}
-.minuteHand {
-  rotate: 0deg;
-}
-.scene[data-chapter="question"] .hourHand {
-  rotate: 128deg;
-}
-.scene[data-chapter="question"] .minuteHand {
-  rotate: 90deg;
-}
-.scene[data-chapter="path"] .hourHand {
-  rotate: 210deg;
-}
-.scene[data-chapter="path"] .minuteHand {
-  rotate: 720deg;
-}
-.scene[data-chapter="wayfinders"] .hourHand {
-  rotate: 225deg;
-}
-.scene[data-chapter="wayfinders"] .minuteHand {
-  rotate: 900deg;
-}
-.scene[data-chapter="library"] .hourHand {
-  rotate: 270deg;
-}
-.scene[data-chapter="library"] .minuteHand {
-  rotate: 1440deg;
-}
 .secondHand {
-  transform-origin: 300px 160px;
+  transition: rotate 180ms var(--spring);
 }
 .beam {
   opacity: 0.6;
@@ -610,6 +583,8 @@
     opacity: 1;
   }
   .scene[data-chapter="question"] .wonder text {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: wonder 2.4s ease-out infinite;
   }
   .scene[data-chapter="question"] .wonder text:nth-child(2) {
@@ -634,15 +609,6 @@
   }
   .kept.on {
     animation: fly 1100ms cubic-bezier(0.3, 0.6, 0.3, 1) var(--delay) both;
-  }
-  .secondHand {
-    animation: spin 60s steps(60) infinite;
-  }
-  .scene[data-chapter="storm"] .minuteHand {
-    animation: spin 0.8s linear infinite;
-  }
-  .scene[data-chapter="storm"] .hourHand {
-    animation: spin 9s linear infinite;
   }
   .beam,
   .lidGlow {
@@ -848,14 +814,6 @@
   100% {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes spinOnly {

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, BookPlus, Clock, Search, X } from "lucide-react"
 import Link from "next/link";
 import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { SHELF_SLOTS, StudyScene } from "@/components/illustrations/StudyScene";
+import { at } from "@/components/illustrations/study/clockTime";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useStory } from "../hooks/useStory";
@@ -17,6 +18,14 @@ const heading = "text-[2.2rem] leading-[1.04] sm:text-5xl xl:text-[4.1rem]";
 const body = "max-w-lg text-lg leading-relaxed font-medium sm:text-xl";
 /** Books already on the shelf when the story reaches the evening. */
 const KEPT = 3;
+/** The wall clock agrees with the time in each act's label; elsewhere it shows the reader's time. */
+const TIMES: Partial<Record<ActId, number>> = {
+  question: at(16),
+  storm: at(18),
+  path: at(19),
+  wayfinders: at(19, 30),
+  library: at(21),
+};
 /** The middle of the floating screen, where the tabs burst from: % of the scene. */
 const SCREEN = { x: 78, y: 35 };
 
@@ -66,7 +75,7 @@ export function StorySection() {
   const [own, setOwn] = useState(0);
   const question = QUESTIONS[choice ?? 0]!;
   const openTabs = TABS.length - closed.size;
-  const shelf: Partial<Record<ActId, number>> = { wayfinders: 1, library: KEPT + own };
+  const shelf: Partial<Record<ActId, number>> = { library: KEPT + own };
 
   const act = (id: ActId, children: ReactNode) => (
     <div
@@ -291,7 +300,8 @@ export function StorySection() {
         <StudyScene
           chapter={current}
           question={question.ask}
-          saved={shelf[current] ?? 0}
+          saved={shelf[current] ?? KEPT - 1}
+          time={TIMES[current]}
           className={styles.scene}
         >
           <ul aria-label="Open tabs" inert={current !== "storm"} className={styles.tabs}>

@@ -40,6 +40,8 @@ interface StudySceneProps {
   question?: string;
   /** Books the learner has kept, 0 to SHELF_SLOTS. */
   saved?: number;
+  /** Seconds of the day on the wall clock. Left out, it shows the reader's own time. */
+  time?: number;
   className?: string;
   /** Things to click, laid over the picture. Use cqw units: the scene is the container. */
   children?: ReactNode;
@@ -53,6 +55,7 @@ export function StudyScene({
   chapter,
   question = "Why do we dream?",
   saved = 0,
+  time,
   className,
   children,
 }: StudySceneProps) {
@@ -96,7 +99,7 @@ export function StudyScene({
         <div className={styles.shake}>
           <svg viewBox="0 0 1000 720" aria-hidden focusable="false" className={styles.art}>
             <g className={styles.layerBack}>
-              <Wall saved={saved} />
+              <Wall saved={saved} time={time} />
             </g>
             <g className={styles.layerMid}>
               <Student id={id} />
