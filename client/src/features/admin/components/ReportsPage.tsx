@@ -47,6 +47,18 @@ function ReportRow({ report }: { report: Report }) {
             {report.resource.title}
           </Link>
         )}
+        {report.reportType === "comment" && report.resource && (
+          <p className="mt-2 text-sm">
+            To remove it, open{" "}
+            <Link
+              href={`/resources/${report.resource.slug}`}
+              className="font-semibold underline underline-offset-4"
+            >
+              the video page
+            </Link>{" "}
+            and choose Hide under the comment.
+          </p>
+        )}
         <FormError message={save.error?.message} />
       </div>
       <SelectField

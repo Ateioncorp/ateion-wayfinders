@@ -35,6 +35,19 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   next();
 };
 
+/** For public pages that show a little more to a signed-in person. A guest simply passes. */
+export const optionalAuthenticate: RequestHandler = async (req, res, next) => {
+  if (!req.cookies?.[ACCESS_COOKIE]) return next();
+  try {
+    await authenticate(req, res, () => undefined);
+  } catch (error) {
+    if (!(error instanceof ApiError && error.statusCode === STATUS_CODES.UNAUTHORIZED)) {
+      throw error;
+    }
+  }
+  next();
+};
+
 /** The signed-in user, for controllers behind authenticate. */
 export const currentUser = (req: Pick<Request, "user">) => {
   if (!req.user) throw unauthorized();

@@ -151,3 +151,10 @@
 - Player: YouTube's embedded player in privacy mode with our controls below it. Its branding is not covered or cropped, because YouTube's terms forbid that.
 - Thumbnails: the API builds YouTube's thumbnail address from the video ID per request; it is never stored. Premium videos get none, because the address contains the video ID. Items without a picture show a plain format tile.
 - Dark blue is removed from the palette. `--night` is now deep green.
+
+## Comments on videos
+- Under each free video, signed-in people can comment (1000 characters, plain text) and reply. Replies go one level deep. Anyone can read.
+- Owners delete their own comments. Others can report a comment: it lands in the admin Reports queue as type "Comment". Staff with `report:manage` can hide a comment (audited, row kept).
+- Premium items have no comments. Posting is limited to 20 an hour and reporting to 10 an hour per person. Account deletion removes the person's comments.
+- Needs migration `20261230000000_resource_comments` on Neon (not applied yet; SQL to be approved first).
+- Open question: institution students may be under 18 once Phase 3 arrives. Decide whether they may post before any school rollout.

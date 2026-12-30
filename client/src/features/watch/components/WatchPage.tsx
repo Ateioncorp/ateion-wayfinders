@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Comments } from "@/features/comments/components/Comments";
 import { ResourceProgress } from "@/features/learning/components/ResourceProgress";
 import { CollectionMenu } from "@/features/resources/components/CollectionMenu";
 import { ResourceCard } from "@/features/resources/components/ResourceCard";
@@ -151,6 +152,8 @@ export function WatchPage({ resource, videoId }: { resource: ResourceDetail; vid
             <ResourceProgress resourceId={resource.id} />
           </div>
         </details>
+
+        <Comments slug={resource.slug} />
 
         {cross.length > 0 && (
           <section aria-labelledby="cross-subject" className="mt-6">

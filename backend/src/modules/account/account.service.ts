@@ -170,6 +170,7 @@ export const accountService = {
       await tx.pathwayEnrollment.deleteMany(mine);
       // The row below is kept, so database cascades never run: each table is cleared here.
       await tx.learningGoal.deleteMany(mine);
+      await tx.resourceComment.deleteMany(mine);
       await tx.betaFeedback.deleteMany(mine);
       await tx.betaSurveyResponse.deleteMany(mine);
       // Ends access, and frees the place in a beta cohort. The record stays for the audit trail.

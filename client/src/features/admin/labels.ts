@@ -40,6 +40,7 @@ export const REPORT_TYPES: Record<string, string> = {
   takedown: "Rights problem",
   broken_link: "Broken link",
   topic_request: "Topic request",
+  comment: "Comment",
 };
 export const REPORT_STATUSES: Record<string, string> = {
   open: "Open",

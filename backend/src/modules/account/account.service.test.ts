@@ -20,6 +20,7 @@ vi.mock("@/lib/prisma.js", () => {
     userInterest: table(),
     pathwayEnrollment: table(),
     learningGoal: table(),
+    resourceComment: table(),
     betaFeedback: table(),
     betaSurveyResponse: table(),
     entitlement: table(),
@@ -56,6 +57,7 @@ describe("accountService.remove", () => {
 
     for (const name of [
       "learningGoal",
+      "resourceComment",
       "betaFeedback",
       "betaSurveyResponse",
       "userResource",
