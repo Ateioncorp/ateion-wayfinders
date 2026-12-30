@@ -2,6 +2,7 @@ enum ReportType {
   takedown
   broken_link
   topic_request
+  comment
 
   @@map("report_type")
 }

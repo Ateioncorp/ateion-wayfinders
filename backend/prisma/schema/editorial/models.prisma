@@ -23,6 +23,8 @@ model Report {
   /// NULL for topic requests
   resourceId     String?      @map("resource_id") @db.Uuid
   reporterUserId String?      @map("reporter_user_id") @db.Uuid
+  /// set when a learner reports a comment
+  commentId      String?      @map("comment_id") @db.Uuid
   reporterName   String?      @map("reporter_name") @db.VarChar(120)
   reporterEmail  String?      @map("reporter_email") @db.Citext
   message        String
@@ -31,13 +33,15 @@ model Report {
   resolvedAt     DateTime?    @map("resolved_at") @db.Timestamptz(6)
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  resource      Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  reporterUser  User?     @relation("ReportReporterUser", fields: [reporterUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  handledByUser User?     @relation("ReportHandledByUser", fields: [handledBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  resource      Resource?        @relation(fields: [resourceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  reporterUser  User?            @relation("ReportReporterUser", fields: [reporterUserId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  handledByUser User?            @relation("ReportHandledByUser", fields: [handledBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  comment       ResourceComment? @relation(fields: [commentId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@index([status, reportType, createdAt])
   @@index([resourceId])
   @@index([reporterUserId])
+  @@index([commentId])
   @@map("reports")
 }
 

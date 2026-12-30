@@ -37,6 +37,8 @@ model User {
   reportsMade            Report[]                @relation("ReportReporterUser")
   reportsHandled         Report[]                @relation("ReportHandledByUser")
   userResources          UserResource[]
+  comments               ResourceComment[]       @relation("CommentAuthor")
+  commentsHidden         ResourceComment[]       @relation("CommentHiddenBy")
   collections            Collection[]
   collectionShares       CollectionShare[]
   pathways               Pathway[]

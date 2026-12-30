@@ -107,6 +107,7 @@ model Resource {
   youtubeVideo                YoutubeVideo?
   resourceWorkflowEvents      ResourceWorkflowEvent[]
   reports                     Report[]
+  comments                    ResourceComment[]
   userResources               UserResource[]
   collectionItems             CollectionItem[]
   pathwayItems                PathwayItem[]
